@@ -30,6 +30,23 @@ Before installation, configure an app identifier you control and validate the
 signing method and required entitlements, including the embedded Watch app.
 Do not commit Apple credentials, certificates or provisioning profiles.
 
+### Free-account limitations
+
+Apple's [iOS capability table](https://developer.apple.com/help/account/reference/supported-capabilities-ios)
+does not include Hotspot or Access WiFi information for free Apple Developer
+profiles. The original app requests both entitlements. Removing them to permit
+signing does not make the automatic camera Wi-Fi connection work.
+
+A free-account version needs a separately designed and tested manual-network
+connection path. This workflow does not implement that adaptation. Do not assume
+that signing the original IPA will provide a working camera connection.
+
+Apple's [Personal Team limits](https://developer.apple.com/help/account/basics/about-your-developer-account)
+include provisioning profiles expiring after seven days. Periodic re-signing is
+required. [AltStore's Windows guide](https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows)
+describes one Windows installation route, not proof of compatibility with this
+app. Enter Apple credentials yourself in the signing tool, never in chat or CI.
+
 Compilation and core tests do not verify Bluetooth pairing, camera Wi-Fi,
 live-view video or AirPods motion. These need an installed app and physical
 hardware. Voice commands and head-tracking improvements are outside this build
