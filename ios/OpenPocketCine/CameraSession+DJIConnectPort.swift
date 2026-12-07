@@ -146,7 +146,8 @@ extension CameraSession: DJIConnectPort {
     /// The failed connect as the cards show it: this app's copy (`StartupConnectionCopy`), with
     /// Open Settings where only Settings fixes it, typed by the error the pipeline threw.
     func typedFailure(_ why: String) -> ConnectionFailure {
-        var message = StartupConnectionCopy.friendly(why)
+        var message = (lastConnectError as? ManualCameraWiFiJoin.Failure)?.localizedDescription
+            ?? StartupConnectionCopy.friendly(why)
         if connectionSetup == .phoneHotspot, DjiAppleSharedWiFiPath.address(hotspot: true) == nil {
             // The usual cause: the hotspot was off, so the camera had nothing to join.
             message =
@@ -167,6 +168,13 @@ extension CameraSession: DJIConnectPort {
     /// Typed at the errors the pipeline throws (`Fail`, `BleError`, `JoinError`,
     /// `DatalinkError`, `StationJoin.Failure`); a scan that never started reports in `why`.
     static func reason(_ error: Error?, _ why: String) -> (ConnectionFailure.Reason, String) {
+        if let manual = error as? ManualCameraWiFiJoin.Failure {
+            switch manual {
+            case .timedOut: return (.timedOut, "wifi.manual-timeout")
+            case .wrongCamera: return (.wrongCamera, "wifi.manual-wrong-camera")
+            case .unsupportedRoute: return (.other, "wifi.manual-unsupported-route")
+            }
+        }
         if let fail = error as? Fail {
             switch fail {
             case .pairingTimeout: return (.notApproved, "approval.timeout")

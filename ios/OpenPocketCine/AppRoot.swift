@@ -898,7 +898,10 @@ struct AppRoot: View {
                 ?? MonitorAppStartup(
                     reports: .init(
                         reporting: AppDiagnostics.reporting,
-                        tick: { AppDiagnostics.problemReporting.tick() })))
+                        tick: {
+                            guard !SelfUseBuild.manualWiFi else { return }
+                            AppDiagnostics.problemReporting.tick()
+                        })))
     }
     @Environment(\.scenePhase) private var scenePhase
 
@@ -1144,7 +1147,11 @@ struct LinkExperience: View {
             })) { request in
                 ManualCameraWiFiSheet(request: request,
                     confirm: { model.session.selfUseConnection.confirm(request.id) },
-                    cancel: { model.session.selfUseConnection.cancel(request.id) })
+                    cancel: {
+                        guard model.session.selfUseConnection.request?.id == request.id else { return }
+                        if let camera = model.session.connectedCamera { model.cameras.cancel(camera.id.uuidString) }
+                        model.session.selfUseConnection.cancel(request.id)
+                    })
             }
         // Simulator review only: the add-route slot as the cameras page presents it.
         .sheet(item: $reviewAddSetup) { camera in

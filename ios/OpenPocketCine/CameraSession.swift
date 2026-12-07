@@ -226,9 +226,12 @@ final class CameraSession {
             if let trace = connectionNativePeers { return trace.transport }
         #endif
         let transport = DjiAppleConnectionTransport(bluetooth: ble, host: networkHost)
-        return SelfUseBuild.manualWiFi
-            ? selfUseConnection.adapt(transport, camera: { [weak self] in self?.connectedCamera }, host: networkHost)
-            : transport
+        guard SelfUseBuild.manualWiFi else { return transport }
+        return selfUseConnection.adapt(transport, camera: { [weak self] in self?.connectedCamera }, host: networkHost,
+            rememberCredentials: { [weak self] ssid, password in
+                guard let self, let target = self.connectedCamera else { return }
+                self.persistWifiCreds(camera: target, ssid: ssid, password: password)
+            }, cancelConnection: { [weak self] in self?.disconnect() })
     }
     private var connectionTiming: DjiAppleConnectionTiming {
         #if DEBUG

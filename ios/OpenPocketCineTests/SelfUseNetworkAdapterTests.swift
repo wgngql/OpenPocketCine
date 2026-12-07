@@ -8,6 +8,8 @@ import XCTest
 @MainActor final class SelfUseNetworkAdapterTests: XCTestCase {
     func testManualCancellationNeverCallsTheAutomaticJoinOrRemovesNetworks() async throws {
         var nativeMutations = 0
+        var cancellations = 0
+        var retainedSSID: String?
         let original = DjiAppleConnectionTransport(
             bluetooth: .init(connect: { _ in }, frames: { AsyncStream { $0.finish() } },
                 send: { _ in }, disconnectAndWait: {}, retryableDrop: { _ in false }),
@@ -24,7 +26,9 @@ import XCTest
         let publication = joiner.onRequest
         joiner.onRequest = { publication($0); sink.yield($0) }
         var iterator = events.makeAsyncIterator()
-        let transport = adapter.adapt(original, camera: { nil }, host: .init())
+        let transport = adapter.adapt(original, camera: { nil }, host: .init(),
+            rememberCredentials: { ssid, _ in retainedSSID = ssid },
+            cancelConnection: { cancellations += 1 })
         let task = Task {
             try await transport.network.joinAccessPoint(.init(ssid: "Osmo-Test", password: "synthetic-key",
                 wpa3: false, otherSSIDs: [], persist: false))
@@ -32,6 +36,7 @@ import XCTest
         let pending = await iterator.next() ?? nil
         let request = try XCTUnwrap(pending)
         XCTAssertEqual(adapter.request?.id, request.id)
+        XCTAssertEqual(retainedSSID, "Osmo-Test")
         adapter.cancel(request.id)
         do { try await task.value; XCTFail("Cancelled join succeeded") }
         catch is CancellationError {}
@@ -41,6 +46,9 @@ import XCTest
         XCTAssertNil(systemSSID)
         XCTAssertNil(adapter.request)
         XCTAssertEqual(nativeMutations, 0)
+        XCTAssertEqual(cancellations, 1)
+        adapter.cancel(request.id)
+        XCTAssertEqual(cancellations, 1)
         XCTAssertFalse(transport.network.rejectsCredentials(CancellationError()))
     }
 
@@ -61,5 +69,37 @@ import XCTest
             XCTFail("Retired join succeeded")
         } catch is CancellationError {}
         XCTAssertNil(adapter.request)
+    }
+
+    func testManualTimeoutDoesNotBecomeBluetoothGuidance() {
+        let session = CameraSession()
+        session.lastConnectError = ManualCameraWiFiJoin.Failure.timedOut
+        let failure = session.typedFailure(ManualCameraWiFiJoin.Failure.timedOut.localizedDescription)
+        XCTAssertTrue(failure.message.contains("Manual Wi-Fi"))
+        XCTAssertFalse(failure.message.contains("Bluetooth"))
+        XCTAssertTrue(failure.code.contains("wifi.manual-timeout"))
+    }
+
+    func testLegacyJournalIsScrubbedBeforeReadersOpenIt() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let file = directory.appendingPathComponent("control-live.log")
+        let old = "control: ack 0x07/0x0E seq=3 payload=00 03 41 42 43 decision=match reply=true\n"
+        try old.write(to: file, atomically: true, encoding: .utf8)
+        XCTAssertEqual(prepareControlJournal(at: file), file)
+        let safe = try String(contentsOf: file, encoding: .utf8)
+        XCTAssertFalse(safe.contains("41 42 43"))
+        XCTAssertTrue(safe.contains("decision=match"))
+        XCTAssertEqual(prepareControlJournal(at: file), file)
+        XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), safe)
+    }
+
+    func testUnreadableLegacyJournalFailsClosed() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: file) }
+        try Data([0xff, 0xfe, 0xfd]).write(to: file)
+        XCTAssertNil(prepareControlJournal(at: file))
+        XCTAssertEqual(try Data(contentsOf: file), Data([0xff, 0xfe, 0xfd]))
     }
 }
