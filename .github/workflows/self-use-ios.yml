@@ -96,9 +96,10 @@ jobs:
           ditto "$RUNNER_TEMP/OpenPocketCine.xcarchive/Products/Applications/OpenPocketCine.app" \
             "$staging/Payload/OpenPocketCine.app"
           ditto -c -k --keepParent "$staging/Payload" \
-            "$RUNNER_TEMP/self-use-ios/OpenPocketCine-unsigned.ipa"
-          python3 tools/verify-self-use-ipa.py "$RUNNER_TEMP/self-use-ios/OpenPocketCine-unsigned.ipa" \
+            "$staging/OpenPocketCine-unsigned.ipa"
+          python3 tools/verify-self-use-ipa.py "$staging/OpenPocketCine-unsigned.ipa" \
             --revision "$GITHUB_SHA" > "$RUNNER_TEMP/self-use-ios/verified.json"
+          mv "$staging/OpenPocketCine-unsigned.ipa" "$RUNNER_TEMP/self-use-ios/OpenPocketCine-unsigned.ipa"
           {
             echo '## Unsigned iPhone build'
             echo 'Core tests and the device archive succeeded.'
