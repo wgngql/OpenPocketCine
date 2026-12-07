@@ -7,14 +7,18 @@ struct ProblemReportView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        ProblemReportSheet(
-            reporting: AppDiagnostics.problemReporting,
-            isAvailable: AppDiagnostics.reporting.isAvailable,
-            supportEmail: "support@openpocketcine.app", accent: LiveDesign.accent,
-            technicalDetails: { DiagnosticCenter.shared.manualReport(session: model.session) },
-            privacy: { close in
-                LegalDocumentView(kind: .privacy, onClose: close).environment(model)
-            })
+        if SelfUseBuild.manualWiFi {
+            LocalDiagnosticsSheet().environment(model)
+        } else {
+            ProblemReportSheet(
+                reporting: AppDiagnostics.problemReporting,
+                isAvailable: AppDiagnostics.reporting.isAvailable,
+                supportEmail: "support@openpocketcine.app", accent: LiveDesign.accent,
+                technicalDetails: { DiagnosticCenter.shared.manualReport(session: model.session) },
+                privacy: { close in
+                    LegalDocumentView(kind: .privacy, onClose: close).environment(model)
+                })
+        }
     }
 }
 

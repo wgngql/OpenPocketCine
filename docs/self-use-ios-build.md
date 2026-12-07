@@ -1,13 +1,15 @@
 # Self-use iOS cloud build
 
-This fork can validate the original iOS app from Windows using the
-`Self-use iOS build` GitHub Actions workflow. It does not change camera behavior.
+This fork can build iOS from Windows using the `Self-use iOS build` GitHub
+Actions workflow. Build 2 enables the experimental manual-network adaptation
+described below; build 1 was the unmodified app baseline.
 The workflow runs on a public repository only, on GitHub-hosted macOS, and has
 no release, publishing, signing or scheduled steps.
 
 ## Build
 
-1. Push build changes to `ci/self-use-ios`. The workflow starts automatically.
+1. Push build changes to `ci/self-use-ios` or `fix/free-signing-connection`.
+   The workflow starts automatically.
 2. Open the run in the repository's Actions tab.
 3. After success, download the `self-use-ios-<run number>` artifact within seven days.
 
@@ -37,9 +39,29 @@ does not include Hotspot or Access WiFi information for free Apple Developer
 profiles. The original app requests both entitlements. Removing them to permit
 signing does not make the automatic camera Wi-Fi connection work.
 
-A free-account version needs a separately designed and tested manual-network
-connection path. This workflow does not implement that adaptation. Do not assume
-that signing the original IPA will provide a working camera connection.
+Build 2 sets `OPCSelfUseManualWiFi` and clears the requested signing entitlements.
+It supports the camera's own Wi-Fi only. Bluetooth approval and credential reads
+stay unchanged. In the manual-network sheet, copy the password if needed, join
+the displayed network in iPhone Settings, return, confirm the selected network
+and Continue. Copying uses a local-only clipboard entry that expires after one
+minute. The app requires a camera-network address and a matching network reply
+before starting the normal live connection. No system SSID is fabricated.
+
+The manual prompt times out after two minutes or ends on cancellation. Retry
+starts a fresh prompt; an old confirmation cannot approve a new connection.
+Physical camera joining and first picture still require testing on the iPhone.
+
+### Updating the Installed Test App
+
+Use the same Apple account and the same automatic bundle-ID setting in Sideloadly.
+Load the new unsigned IPA and install over the old app; do not uninstall first.
+Confirm the installed version is `1.0.0 (2)`. If the signing tool chooses another
+identifier, stop rather than deleting the existing app or its saved data.
+
+The self-use feedback action exports a local report and does not submit to the
+upstream developer. Do not publish reports from the original build: raw packet
+payloads may contain credentials. New exports redact packet payloads, including
+older journal lines. Existing diagnostic files are not automatically deleted.
 
 Apple's [Personal Team limits](https://developer.apple.com/help/account/basics/about-your-developer-account)
 include provisioning profiles expiring after seven days. Periodic re-signing is

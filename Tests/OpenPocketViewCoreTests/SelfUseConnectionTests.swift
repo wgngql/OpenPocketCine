@@ -1,5 +1,6 @@
 import Foundation
 import OpenCineCore
+import OpenCineCoreTestSupport
 import Testing
 @testable import OpenPocketViewCore
 
@@ -66,5 +67,28 @@ import Testing
         #expect(!PocketDiagnosticPrivacy.redact("password=synthetic-key").contains("synthetic-key"))
         #expect(PocketDiagnosticPrivacy.redact("wifi: join refused error.connection.wifi-join.code8")
             .contains("code8"))
+    }
+
+    @Test @MainActor func manualJoinTimesOutWithoutAdmittingTheNetwork() async throws {
+        let clock = ManualHostClock()
+        let owner = ManualCameraWiFiJoin(clock: clock.clock)
+        let (events, sink) = AsyncStream<ManualCameraWiFiJoin.Request?>.makeStream()
+        owner.onRequest = { sink.yield($0) }
+        var iterator = events.makeAsyncIterator()
+        let task = Task { try await owner.join(ssid: "Osmo-Test", password: "synthetic-key") }
+        let request = try #require(await iterator.next() ?? nil)
+        try await clock.waitForSleeps(1)
+        clock.advance(by: .seconds(120))
+        do { try await task.value; Issue.record("Expired manual join succeeded") }
+        catch ManualCameraWiFiJoin.Failure.timedOut {}
+        #expect(owner.request == nil)
+        #expect(!owner.confirm(id: request.id, hasCameraAddress: true))
+    }
+
+    @Test func unknownOrDifferentNetworkIdentityIsRejected() {
+        #expect(!ManualCameraWiFiJoin.matchesIdentity(expectedSSID: "Osmo-First", observedSSID: ""))
+        #expect(!ManualCameraWiFiJoin.matchesIdentity(expectedSSID: "", observedSSID: ""))
+        #expect(!ManualCameraWiFiJoin.matchesIdentity(expectedSSID: "Osmo-First", observedSSID: "Osmo-Second"))
+        #expect(ManualCameraWiFiJoin.matchesIdentity(expectedSSID: "Osmo-First", observedSSID: "Osmo-First"))
     }
 }

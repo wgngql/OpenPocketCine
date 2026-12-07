@@ -1071,10 +1071,10 @@ struct LinkExperience: View {
                     case .failed(let message): diagnosticsFailure = message
                     }
                 }, reportProblem: { model.isProblemReportPresented = true },
-                watchFeed: {
+                watchFeed: SelfUseBuild.manualWiFi ? nil : {
                     if model.cameras.attempts.isEmpty { model.openWatcherBrowse() }
                 },
-                multiview: MultiviewQualificationPolicy.tileCount > 1
+                multiview: !SelfUseBuild.manualWiFi && MultiviewQualificationPolicy.tileCount > 1
                     ? {
                         guard model.cameras.attempts.isEmpty else { return }
                         model.openMultiview()
@@ -1135,6 +1135,17 @@ struct LinkExperience: View {
         // The app's one problem report, above every cover: a draft opened from Settings
         // survives the camera session ending and the cover closing (A2-24).
         .sheet(isPresented: Bindable(model).isProblemReportPresented) { ProblemReportView().environment(model) }
+        .sheet(item: Binding(
+            get: { model.session.selfUseConnection.request },
+            set: { value in
+                if value == nil, let request = model.session.selfUseConnection.request {
+                    model.session.selfUseConnection.cancel(request.id)
+                }
+            })) { request in
+                ManualCameraWiFiSheet(request: request,
+                    confirm: { model.session.selfUseConnection.confirm(request.id) },
+                    cancel: { model.session.selfUseConnection.cancel(request.id) })
+            }
         // Simulator review only: the add-route slot as the cameras page presents it.
         .sheet(item: $reviewAddSetup) { camera in
             AddSetupView(camera: camera) { _ in reviewAddSetup = nil }

@@ -13,11 +13,12 @@ Redact packet payloads at journal and report boundaries, including historical re
 
 ## Tasks
 
-- [ ] Add synthetic regression tests in `Tests/OpenPocketViewCoreTests/SelfUseConnectionTests.swift`.
+- [x] Add synthetic regression tests in `Tests/OpenPocketViewCoreTests/SelfUseConnectionTests.swift`.
   Test pending manual requests, address admission, cancellation, expired confirmations and
   bounded timeout. Test removal of clear-text and hex-encoded packet credentials while retaining
   command/error metadata. Run `just swift-test` in the Intel macOS workflow before implementation;
-  expect the missing new self-use APIs to fail compilation.
+  expect the missing new self-use APIs to fail compilation. Run 47852545533 confirmed this
+  expected failure before production implementation.
 - [ ] Add `Sources/OpenPocketViewCore/ManualCameraWiFiJoin.swift` using `HostClock`, request IDs,
   checked continuations and a 120-second deadline. Expose `join`, `confirm`, `cancel` and `request`.
   A false address check must leave the request pending. Cancellation/timeout must retire it once.

@@ -5,6 +5,22 @@ unless a row lists an exception. GPU backends, Bluetooth stacks, and OS APIs may
 diverge. Shipping a one-platform operator-visible change without a row here is
 incomplete.
 
+## Self-use iOS Manual Network Exception
+
+The fork's `OPCSelfUseManualWiFi` build option is iOS-only. It replaces direct
+camera-AP joining with explicit Settings-based joining and an address check plus
+a read-only network-identity query before the normal live connection. It never
+applies or removes hotspot configurations. Station/hotspot setups, Multiview and
+watching another phone's feed are unavailable in this experimental mode.
+The default iOS build and Android retain their existing network behavior.
+
+Self-use feedback opens a local report export, not the upstream submission form;
+automatic reporting destinations are disabled. Packet payloads are redacted in
+new journals and when exporting historical lines. Legal notices stay intact.
+Automated qualification is recorded in the self-use workflow; physical manual
+joining, identity verification and first live picture remain unverified until
+the operator tests the new device build.
+
 ## Shared cameras and pairing (SHELL-02)
 
 Both shells use OpenCine's cameras model and camera/pair pages. Nearby selection

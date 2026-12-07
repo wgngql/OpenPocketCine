@@ -9,6 +9,19 @@ project with XcodeGen — see [Setup](../../guides/setup/).
 
 ## Cameras and pairing
 
+### Fork Self-use Test Build
+
+This fork's experimental build 2 uses a manual Wi-Fi sheet after Bluetooth
+approval. Join the displayed camera network in iPhone Settings, return to the
+app, confirm the network and tap Continue. A camera address and a matching
+read-only camera reply are required before live connection. Only direct camera
+Wi-Fi is supported in this mode, not station setups, Multiview or feed watching.
+Feedback saves a local diagnostic report; it does not submit to the original
+developer. Keep the same signing account and app identifier when updating over
+build 1. Physical connection and first picture need operator verification.
+
+### Default Build
+
 The cameras page and pairing flow use the shared OpenCine shell. Select a nearby
 camera, tap **Continue**, approve on the camera if asked, and accept the Wi-Fi
 join prompt. Keep DJI Frame Tap off and force quit DJI Mimo before pairing.

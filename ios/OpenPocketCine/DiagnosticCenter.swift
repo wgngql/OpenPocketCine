@@ -4,6 +4,7 @@ import OpenCineAppKit
 import OpenCineAppKitApple
 import OpenCineCameraControls
 import OpenPocketViewCore
+import UIKit
 
 /// This app's on-device diagnostics: OpenCine's `DiagnosticCenterRuntime` with this app's
 /// journal, redaction, incidents and Local Network status, read through its session.
@@ -14,7 +15,7 @@ final class DiagnosticCenter: DiagnosticCenterRuntime {
         super.init(
             host: .init(
                 product: "OpenPocketCine", subsystem: "com.opencapture.openpocketcine",
-                journal: ControlLiveLog, redact: { DJICameraNetwork.redact($0) },
+                journal: ControlLiveLog, redact: { PocketDiagnosticPrivacy.redact($0) },
                 isSafeNetwork: { DJICameraNetwork.isAccessPoint($0) }, incidents: { AppDiagnostics.incidents },
                 localNetwork: { LocalNetworkAccess.status.rawValue },
                 currentCamera: { Self.camera(AppModelDiagnosticsAnchor.session) }))
@@ -28,18 +29,57 @@ final class DiagnosticCenter: DiagnosticCenterRuntime {
 
     @MainActor
     func manualReport(session: CameraSession) -> String {
-        manualReport(camera: Self.camera(session))
+        PocketDiagnosticPrivacy.redact(manualReport(camera: Self.camera(session)))
     }
 
     @MainActor
     func writeReport(session: CameraSession) -> URL? {
-        writeReport(camera: Self.camera(session))
+        if case .written(let url) = writeReportFile(session: session) { return url }
+        return nil
+    }
+
+    @MainActor
+    func writeReportFile(session: CameraSession) -> ReportWrite {
+        // Do not call the base writer: it would persist historical packet bodies before redaction.
+        let body = PocketDiagnosticPrivacy.redact(
+            DiagnosticReport.fullReport(
+                environment: environment(camera: Self.camera(session)),
+                journal: host.journal.recentLines(),
+                exceptions: Self.readLines(Self.exceptionsURL),
+                extras: Self.metricKitExtras() + host.incidents().reportExtras(),
+                isSafeNetwork: host.isSafeNetwork))
+        guard let dir = Self.diagnosticsDirectory else {
+            return .failed("No diagnostics storage is available on this iPhone.")
+        }
+        let url = dir.appendingPathComponent("report.txt")
+        do {
+            try body.write(to: url, atomically: true, encoding: .utf8)
+        } catch {
+            return .failed("The report could not be written: \(PocketDiagnosticPrivacy.redact(error.localizedDescription))")
+        }
+        event(
+            level: .notice, category: .diagnostics, code: "report",
+            message: "wrote diagnostic report")
+        return .written(url)
     }
 
     /// Compact paste plus `report.txt` for the system share sheet.
     @MainActor
     func beginShare(session: CameraSession) -> ShareOutcome {
-        beginShare(camera: Self.camera(session))
+        // Sanitize before the compact formatter truncates a historical journal line.
+        let compact = DiagnosticReport.compactSummary(
+            environment: environment(camera: Self.camera(session)),
+            recent: host.journal.recentLines().map { PocketDiagnosticPrivacy.redact($0) },
+            isSafeNetwork: host.isSafeNetwork)
+        UIPasteboard.general.string = PocketDiagnosticPrivacy.redact(compact)
+        event(
+            level: .notice, category: .diagnostics, code: "testflight-paste",
+            message: "copied compact diagnostics for TestFlight feedback")
+        onCopiedForTestFlight?()
+        switch writeReportFile(session: session) {
+        case .written(let url): return .ready(MonitorDiagnosticsShareItem(url: url))
+        case .failed(let message): return .failed(message)
+        }
     }
 }
 

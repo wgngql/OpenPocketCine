@@ -45,7 +45,10 @@ let package = Package(
         ),
         .testTarget(
             name: "OpenPocketViewCoreTests",
-            dependencies: ["OpenPocketViewCore"]
+            dependencies: [
+                "OpenPocketViewCore",
+                .product(name: "OpenCineCoreTestSupport", package: "OpenCine"),
+            ]
         ),
         .target(
             name: "OpenPocketCineAndroidFacade",
