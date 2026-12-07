@@ -9,6 +9,7 @@ import XCTest
     func testManualCancellationNeverCallsTheAutomaticJoinOrRemovesNetworks() async throws {
         var nativeMutations = 0
         var cancellations = 0
+        var current = true
         var retainedSSID: String?
         let original = DjiAppleConnectionTransport(
             bluetooth: .init(connect: { _ in }, frames: { AsyncStream { $0.finish() } },
@@ -31,7 +32,7 @@ import XCTest
             cancelConnection: { cancellations += 1 })
         let task = Task {
             try await transport.network.joinAccessPoint(.init(ssid: "Osmo-Test", password: "synthetic-key",
-                wpa3: false, otherSSIDs: [], persist: false))
+                wpa3: false, otherSSIDs: [], persist: false, isCurrent: { current }))
         }
         let pending = await iterator.next() ?? nil
         let request = try XCTUnwrap(pending)
@@ -50,6 +51,21 @@ import XCTest
         adapter.cancel(request.id)
         XCTAssertEqual(cancellations, 1)
         XCTAssertFalse(transport.network.rejectsCredentials(CancellationError()))
+        let cleared = await iterator.next() ?? nil
+        XCTAssertNil(cleared)
+        let retiredTask = Task {
+            try await transport.network.joinAccessPoint(.init(ssid: "Osmo-Test", password: "synthetic-key",
+                wpa3: false, otherSSIDs: [], persist: false, isCurrent: { current }))
+        }
+        let next = await iterator.next() ?? nil
+        let retiredRequest = try XCTUnwrap(next)
+        current = false
+        XCTAssertFalse(adapter.confirm(retiredRequest.id))
+        XCTAssertFalse(adapter.cancel(retiredRequest.id))
+        do { try await retiredTask.value; XCTFail("Retired join succeeded") }
+        catch is CancellationError {}
+        XCTAssertEqual(cancellations, 1, "Old sheets must not cancel a replacement connection")
+        XCTAssertEqual(nativeMutations, 0)
     }
 
     func testRetiredAttemptDoesNotRequestManualJoin() async throws {

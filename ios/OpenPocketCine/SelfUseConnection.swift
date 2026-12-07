@@ -20,7 +20,7 @@ enum SelfUseBuild {
 final class SelfUseConnection {
     private(set) var request: ManualCameraWiFiJoin.Request?
     @ObservationIgnored private let joiner: ManualCameraWiFiJoin
-    @ObservationIgnored private var cancelConnection: (() -> Void)?
+    @ObservationIgnored private var pendingCancellation: (isCurrent: () -> Bool, cancel: () -> Void)?
 
     init(joiner: ManualCameraWiFiJoin? = nil) {
         let joiner = joiner ?? ManualCameraWiFiJoin()
@@ -29,13 +29,19 @@ final class SelfUseConnection {
     }
 
     func confirm(_ id: UUID) -> Bool {
-        joiner.confirm(id: id, hasCameraAddress: DjiAppleWiFiJoiner.isCameraPathReady())
+        guard request?.id == id, pendingCancellation?.isCurrent() == true else { return false }
+        return joiner.confirm(id: id, hasCameraAddress: DjiAppleWiFiJoiner.isCameraPathReady())
     }
 
-    func cancel(_ id: UUID) {
-        guard request?.id == id else { return }
+    @discardableResult
+    func cancel(_ id: UUID) -> Bool {
+        guard request?.id == id else { return false }
+        let action = pendingCancellation
+        let current = action?.isCurrent() == true
         joiner.cancel(id: id)
-        cancelConnection?()
+        guard current else { return false }
+        action?.cancel()
+        return true
     }
 
     static var hotspotGuard: CameraHotspotHost {
@@ -50,12 +56,12 @@ final class SelfUseConnection {
         rememberCredentials: @escaping @MainActor (String, String) -> Void = { _, _ in },
         cancelConnection: @escaping @MainActor () -> Void = {}
     ) -> DjiAppleConnectionTransport {
-        self.cancelConnection = cancelConnection
         var result = original
         result.network.joinAccessPoint = { [weak self] request in
             guard let self, request.isCurrent() else { throw CancellationError() }
             rememberCredentials(request.ssid, request.password)
             guard request.isCurrent() else { throw CancellationError() }
+            self.pendingCancellation = (request.isCurrent, cancelConnection)
             try await self.joiner.join(ssid: request.ssid, password: request.password)
             try Task.checkCancellation()
             guard request.isCurrent(), let target = camera() else { throw CancellationError() }

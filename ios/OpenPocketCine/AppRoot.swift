@@ -1148,9 +1148,9 @@ struct LinkExperience: View {
                 ManualCameraWiFiSheet(request: request,
                     confirm: { model.session.selfUseConnection.confirm(request.id) },
                     cancel: {
-                        guard model.session.selfUseConnection.request?.id == request.id else { return }
-                        if let camera = model.session.connectedCamera { model.cameras.cancel(camera.id.uuidString) }
-                        model.session.selfUseConnection.cancel(request.id)
+                        let cameraID = model.session.connectedCamera?.id.uuidString
+                        guard model.session.selfUseConnection.cancel(request.id) else { return }
+                        if let cameraID { model.cameras.cancel(cameraID) }
                     })
             }
         // Simulator review only: the add-route slot as the cameras page presents it.
