@@ -22,7 +22,8 @@ jobs:
   build:
     name: Test core and archive unsigned iOS app
     if: ${{ !github.event.repository.private }}
-    runs-on: macos-latest
+    # Standard public Intel runner: more memory for the device archive.
+    runs-on: macos-26-intel
     timeout-minutes: 60
     defaults:
       run:
