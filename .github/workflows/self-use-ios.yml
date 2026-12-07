@@ -2,10 +2,11 @@ name: Self-use iOS build
 
 on:
   push:
-    branches: [ci/self-use-ios]
+    branches: [ci/self-use-ios, fix/free-signing-connection]
     paths:
       - '.github/workflows/self-use-ios.yml'
       - 'Sources/**'
+      - 'Tests/**'
       - 'ios/**'
       - 'Package.swift'
       - 'opencine-pins.txt'
