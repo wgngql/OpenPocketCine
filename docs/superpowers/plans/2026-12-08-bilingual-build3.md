@@ -82,3 +82,8 @@ part of this package. Actual camera continuity and readability require the opera
   failed on the old translations first, then passed after corrections. A new hosted capture
   test checks translated vocabulary while an unknown value remains verbatim. A fresh cloud
   qualification is required for these final presentation corrections.
+- Review caught that Foundation's `String(localized:locale:)` formats with the
+  locale but does not select its translation language. The gimbal adapter now
+  selects an explicit main-bundle language resource using the injected locale.
+  Run `48103130423` was canceled early to include this correction and a hosted
+  gimbal-language regression test in the final candidate.

@@ -12,6 +12,76 @@ import XCTest
 
 @MainActor
 final class AppLanguageIntegrationTests: XCTestCase {
+    func testGimbalSheetLanguageSwitchPreservesModeAndSession() async throws {
+        #if !targetEnvironment(simulator)
+            throw XCTSkip("Hosted language verification does not change physical-device accessibility settings")
+        #endif
+        let animationsWereEnabled = UIView.areAnimationsEnabled
+        UIView.setAnimationsEnabled(false)
+        defer { UIView.setAnimationsEnabled(animationsWereEnabled) }
+        let runtime = await HostedAccessibility.awaitRuntime()
+        XCTAssertTrue(runtime, "The real app-host accessibility runtime must be available")
+        let suite = "opc.gimbal-language-integration.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.set("en", forKey: AppLanguage.preferenceKey)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = AppModel(connects: false)
+        let session = model.session
+        defer {
+            model.shell.close()
+            session.disconnect()
+        }
+        model.liveGimbalPanel = .sheet
+        let initialMode = model.gimbalMode
+        XCTAssertEqual(initialMode, .follow)
+        let size = CGSize(width: 844, height: 390)
+        let layout = LiveMonitorLayout.fieldMonitor(
+            size: size, safeArea: EdgeInsets(), sourceAspect: 16 / 9,
+            fill: false, showsValues: false, showsBottomBars: false)
+        let content = AppLanguageScope(content:
+            OpenCineCameraControls.LiveGimbalSheetHost<AppModel>(
+                layout: layout, cluster: layout.gimbalCluster())
+                .environment(model)
+                .environment(\.scenePhase, .active)
+                .frame(width: size.width, height: size.height))
+            .defaultAppStorage(defaults)
+        let host = UIHostingController(rootView: content)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let originalKeyWindow = scene.windows.first(where: \.isKeyWindow)
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(origin: .zero, size: size)
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        host.view.frame = window.bounds
+        defer {
+            window.isHidden = true
+            window.rootViewController = nil
+            originalKeyWindow?.makeKeyAndVisible()
+        }
+
+        let languages = [
+            ("en", "Follow", ["Gimbal", "Motion Control", "Experimental"]),
+            ("zh-Hans", "默认增稳", ["云台", "运动控制", "实验性功能"]),
+            ("en", "Follow", ["Gimbal", "Motion Control", "Experimental"]),
+        ]
+        for (language, expectedMode, expectedLabels) in languages {
+            defaults.set(language, forKey: AppLanguage.preferenceKey)
+            let rendered = await HostedCondition.wait {
+                host.view.layoutIfNeeded()
+                let elements = HostedAccessibility.leaves(in: host.view)
+                let labels = elements.compactMap(\.accessibilityLabel)
+                return elements.contains { $0.accessibilityValue == expectedMode }
+                    && expectedLabels.allSatisfy { expected in
+                        labels.contains { $0.contains(expected) }
+                    }
+            }
+            XCTAssertTrue(rendered, "The real gimbal sheet must render its selected mode and labels in \(language)")
+            XCTAssertEqual(model.gimbalMode, initialMode, "Language updates must preserve the camera mode")
+            XCTAssertTrue(model.session === session, "Language updates must retain the camera session")
+            XCTAssertEqual(model.liveGimbalPanel, .sheet)
+        }
+    }
+
     func testCaptureVocabularyLocalizesWithoutChangingUnknownValues() async throws {
         #if !targetEnvironment(simulator)
             throw XCTSkip("Hosted language verification does not change physical-device accessibility settings")
