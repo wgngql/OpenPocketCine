@@ -2,7 +2,7 @@ name: Self-use iOS build
 
 on:
   push:
-    branches: [ci/self-use-ios, fix/free-signing-connection]
+    branches: [ci/self-use-ios, fix/free-signing-connection, feat/ios-bilingual-build3]
     paths:
       - '.github/workflows/self-use-ios.yml'
       - 'Sources/**'
