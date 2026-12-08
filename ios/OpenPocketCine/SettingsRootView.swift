@@ -31,6 +31,7 @@ struct SettingsRootView: View {
             library: model.session.mediaLibrary, operatorSession: model.operatorSession,
             configuration: configuration.withCameraPresets(model.cameraPresets)
                 .withLiveStream(model.liveStream)
+                .withLocalizedPhaseLabels()
                 .withLanguageSelection(options: AppLanguage.allCases.map(\.nativeName), selection: languageSelection))
     }
 
