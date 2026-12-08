@@ -18,6 +18,11 @@ on:
       - 'tools/verify-self-use-ipa.py'
       - 'tools/test_self_use_ipa.py'
   workflow_dispatch:
+    inputs:
+      run_xcui:
+        description: Also run the optional system-automation language test
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -79,15 +84,20 @@ jobs:
             -destination "platform=iOS Simulator,id=$device_id" \
             -derivedDataPath "$RUNNER_TEMP/self-use-simulator" \
             -resultBundlePath "$RUNNER_TEMP/native-tests.xcresult" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/self-use-simulator/SourcePackages" \
+            -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates \
             -skipMacroValidation -skipPackagePluginValidation \
             -parallel-testing-enabled NO \
             -only-testing:OpenPocketCineTests/SelfUseNetworkAdapterTests \
             -only-testing:OpenPocketCineTests/AppLanguageResourceTests \
+            -only-testing:OpenPocketCineTests/AppLanguageIntegrationTests \
             -only-testing:OpenPocketCineTests/MonitorLocalizationDataBoundaryTests \
             -only-testing:OpenPocketCineTests/MonitorSettingsCompositionTests \
             ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO OPC_SELF_USE_MANUAL_WIFI=YES \
             test 2>&1 | tee "$RUNNER_TEMP/self-use-ios/native-tests.log"
       - name: Exercise bilingual presentation and relaunch
+        if: github.event_name == 'workflow_dispatch' && inputs.run_xcui
+        timeout-minutes: 15
         run: |
           set -euo pipefail
           device_id="$(xcrun simctl list devices available | awk -F '[()]' '/iPhone/ && !found { print $2; found = 1 }')"
@@ -97,6 +107,8 @@ jobs:
             -destination "platform=iOS Simulator,id=$device_id" \
             -derivedDataPath "$RUNNER_TEMP/self-use-simulator" \
             -resultBundlePath "$RUNNER_TEMP/bilingual-tests.xcresult" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/self-use-simulator/SourcePackages" \
+            -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates \
             -skipMacroValidation -skipPackagePluginValidation \
             -parallel-testing-enabled NO \
             -only-testing:OpenPocketCineUITests/LanguageSwitchUITests \
@@ -105,9 +117,13 @@ jobs:
       - name: Retain bilingual screenshots
         if: always()
         run: |
+          if [ -d "$RUNNER_TEMP/native-tests.xcresult" ]; then
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/native-tests.xcresult" \
+              --output-path "$RUNNER_TEMP/self-use-ios/screenshots"
+          fi
           if [ -d "$RUNNER_TEMP/bilingual-tests.xcresult" ]; then
             xcrun xcresulttool export attachments --path "$RUNNER_TEMP/bilingual-tests.xcresult" \
-              --output-path "$RUNNER_TEMP/self-use-ios/screenshots"
+              --output-path "$RUNNER_TEMP/self-use-ios/xcui-screenshots"
           fi
       - name: Export changed shared public API from compiled modules
         env:
@@ -137,6 +153,8 @@ jobs:
             -configuration Release -destination 'generic/platform=iOS' \
             -derivedDataPath "$RUNNER_TEMP/self-use-derived" \
             -archivePath "$RUNNER_TEMP/OpenPocketCine.xcarchive" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/self-use-simulator/SourcePackages" \
+            -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates \
             -skipMacroValidation -skipPackagePluginValidation \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= \
             CODE_SIGN_ENTITLEMENTS= OPC_SELF_USE_MANUAL_WIFI=YES \

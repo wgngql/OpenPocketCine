@@ -71,9 +71,12 @@ unchanged. The existing layout and video path are unchanged.
 
 Reviewed translations live in `tools/localization/*.zh-Hans.json`. Run
 `python3 tools/build_localization.py` after editing them; `--check` detects a
-stale generated catalog. Cloud tests exercise language switching, relaunch and
-portrait/landscape settings. The archive gate verifies compiled English and
-Chinese resources in the actual IPA.
+stale generated catalog. Mandatory hosted tests drive the real Settings picker,
+verify a new preference reader and root remount, and capture portrait/landscape
+viewport bounds. They do not prove OS-process relaunch or physical rotation.
+The system-automation test remains opt-in (`run_xcui`) and has a 15-minute step
+limit after cloud screenshot and package-resolution failures. The archive gate
+verifies compiled English and Chinese resources in the actual IPA.
 
 ### Updating the Installed Test App
 

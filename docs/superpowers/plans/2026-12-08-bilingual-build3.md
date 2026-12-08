@@ -26,7 +26,7 @@ research only, not replacements, compatibility claims or permission to copy thei
   `tools/localization/monitor-ui.zh-Hans.json`. Do not localize device/user data or change layout.
 - [x] Camera-controls worker owns `Sources/OpenCineCameraControls/` localization and its optional
   Settings language-source row, plus `tools/localization/camera-controls.zh-Hans.json`.
-- [ ] Parent owns app-specific localization and `tools/localization/app.zh-Hans.json`, catalog
+- [x] Parent owns app-specific localization and `tools/localization/app.zh-Hans.json`, catalog
   generation/verification, the shared dependency bootstrap and pinned user-fork integration.
 - [x] Generate `ios/OpenPocketCine/Resources/Localizable.xcstrings` from the three structured
   translation fragments. Detect conflicting duplicates, invalid placeholders and empty strings.
@@ -39,7 +39,7 @@ research only, not replacements, compatibility claims or permission to copy thei
 - [ ] Build app / Watch build 3. Verify the actual IPA includes the self-use flag, correct source,
   matching Watch build, English and Chinese resources, no provisioning profile and valid ZIP CRC.
   Download, reverify locally, retain build 2 and write concise Chinese update instructions.
-- [ ] Update parity and handbook setup notes. Keep changes on branches and PRs in user-owned forks;
+- [x] Update parity and handbook setup notes. Keep changes on branches and PRs in user-owned forks;
   do not merge, publish a release, upload signing credentials or change camera recording settings.
 
 ## Acceptance
@@ -49,3 +49,24 @@ Switching while the existing fake live session is owned does not create a new co
 command. Data such as a camera named `Continue` stays verbatim. Existing cover-based motion safety
 is preserved. Chinese controls fit existing dimensions; no speculative renderer/network fixes are
 part of this package. Actual camera continuity and readability require the operator's device test.
+
+## Qualification Record
+
+- Test-first cloud run `47993214940` failed on the missing `AppLanguage` API before implementation.
+- Local resource tests failed on the missing catalog before generation. The final 817-entry
+  catalog passes six resource/builder tests and four synthetic IPA-validator tests.
+- Separate-context reviews found format validation, duplicate-key handling, display casing and
+  identity-as-phase issues. Each has a scoped fix and review follow-up; no blocking finding remains.
+- Run `48045951264` was deliberately canceled after its portable tests passed, to include those
+  review fixes before completing native compilation. It produced no installable candidate.
+- Run `48047031424`, source `b341ee1`, passed 87 portable and 20 native tests with no skips.
+  System automation failed at the first screenshot request, before switching language; no IPA.
+- Run `48052425377`, source `770c33e`, repeated the native success, then stalled in the second
+  Xcode invocation at `Resolve Package Graph`. It was canceled; no IPA. The build now reuses
+  downloaded packages with the resolved versions and no remote update checks.
+- Mandatory hosted integration now drives the actual Settings picker and language scope,
+  checks the same session/page and root lifetime, rereads saved preferences after a root remount,
+  and captures real UIKit renderings at portrait/landscape bounds. The system-automation suite
+  is retained as an opt-in 15-minute check. Process relaunch, touch hit-testing, physical rotation
+  and camera continuity remain operator/device qualification, not hosted-test claims.
+- The app review is stacked in user-fork PR 3; shared UI is in user-fork PR 1. Neither is merged.
