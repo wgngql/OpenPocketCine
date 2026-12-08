@@ -20,17 +20,17 @@ final class LanguageSwitchUITests: SharedAppUITestCase {
         XCTAssertTrue(languages.waitForExistence(timeout: 5))
         languages.buttons["English"].tap()
         assertSystemLabel("System")
-        capture("language-english-portrait")
+        captureLanguage("language-english-portrait")
 
         languages.buttons["简体中文"].tap()
         assertSystemLabel("系统")
         XCTAssertTrue(languages.buttons["简体中文"].isSelected)
-        capture("language-chinese-portrait")
+        captureLanguage("language-chinese-portrait")
         rotate(.landscapeLeft)
         assertSystemLabel("系统")
         XCTAssertTrue(languages.buttons["English"].isHittable)
         XCTAssertTrue(languages.buttons["简体中文"].isHittable)
-        capture("language-chinese-landscape")
+        captureLanguage("language-chinese-landscape")
 
         app.terminate()
         XCUIDevice.shared.orientation = .portrait
@@ -42,7 +42,16 @@ final class LanguageSwitchUITests: SharedAppUITestCase {
         XCTAssertTrue(restored.buttons["简体中文"].isSelected)
         restored.buttons["English"].tap()
         assertSystemLabel("System")
-        capture("language-english-restored")
+        captureLanguage("language-english-restored")
+    }
+
+    private func captureLanguage(_ name: String) {
+        XCTContext.runActivity(named: name) { _ in
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
     }
 
     private func openSystem() {

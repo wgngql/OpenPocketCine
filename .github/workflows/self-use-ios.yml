@@ -91,6 +91,8 @@ jobs:
         run: |
           set -euo pipefail
           device_id="$(xcrun simctl list devices available | awk -F '[()]' '/iPhone/ && !found { print $2; found = 1 }')"
+          open -a Simulator
+          xcrun simctl bootstatus "$device_id" -b
           xcodebuild -project ios/OpenPocketCine.xcodeproj -scheme OpenPocketCineUIReview \
             -destination "platform=iOS Simulator,id=$device_id" \
             -derivedDataPath "$RUNNER_TEMP/self-use-simulator" \
