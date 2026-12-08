@@ -1,6 +1,7 @@
 import Foundation
 import MonitorPresentation
 import MonitorUI
+import OpenCineCameraControls
 import OpenCineHostedAccessibility
 import OpenCineHostedTestSupport
 import OpenPocketViewCore
@@ -11,10 +12,48 @@ import XCTest
 
 @MainActor
 final class AppLanguageIntegrationTests: XCTestCase {
+    func testCaptureVocabularyLocalizesWithoutChangingUnknownValues() async throws {
+        #if !targetEnvironment(simulator)
+            throw XCTSkip("Hosted language verification does not change physical-device accessibility settings")
+        #endif
+        let runtime = await HostedAccessibility.awaitRuntime()
+        XCTAssertTrue(runtime)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let originalKeyWindow = scene.windows.first(where: \.isKeyWindow)
+        let content = VStack {
+            CaptureBarReadout(label: "WB", value: "Auto", widest: "10000K")
+            CaptureBarReadout(label: "FOCUS", value: "Continue", widest: "Continue")
+        }.environment(\.locale, Locale(identifier: "zh-Hans"))
+        let host = UIHostingController(rootView: content)
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        host.view.frame = window.bounds
+        defer {
+            window.isHidden = true
+            window.rootViewController = nil
+            originalKeyWindow?.makeKeyAndVisible()
+        }
+        let rendered = await HostedCondition.wait {
+            host.view.layoutIfNeeded()
+            let labels = HostedAccessibility.leaves(in: host.view).compactMap(\.accessibilityLabel)
+            return ["自动", "白平衡", "对焦", "Continue"].allSatisfy { expected in
+                labels.contains { $0.contains(expected) }
+            }
+        }
+        XCTAssertTrue(rendered, "Capture vocabulary must translate while unknown camera values remain verbatim")
+        let labels = HostedAccessibility.leaves(in: host.view).compactMap(\.accessibilityLabel)
+        XCTAssertFalse(labels.contains { $0.contains("继续") })
+    }
+
     func testRealSettingsSwitchPersistsWithoutReplacingSessionOrPage() async throws {
         #if !targetEnvironment(simulator)
             throw XCTSkip("Hosted language verification does not change physical-device accessibility settings")
         #endif
+        let animationsWereEnabled = UIView.areAnimationsEnabled
+        UIView.setAnimationsEnabled(false)
+        defer { UIView.setAnimationsEnabled(animationsWereEnabled) }
         let runtime = await HostedAccessibility.awaitRuntime()
         XCTAssertTrue(runtime, "The real app-host accessibility runtime must be available")
         let suite = "opc.language-integration.\(UUID().uuidString)"

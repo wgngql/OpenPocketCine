@@ -34,6 +34,10 @@ This is an iOS self-use exception; Android keeps its current language behavior.
 Camera AP activation, renderer quality, preview-switch blur and layout redesign
 are outside this candidate. Simulator language and packaged-resource results are
 recorded with its cloud build; physical continuity still needs the operator test.
+Chinese camera terminology is reviewed against DJI references in
+[`zh-Hans-terminology.md`](zh-Hans-terminology.md). Gimbal option labels and a
+closed set of capture categories translate at presentation only; their stored
+selection values and camera commands are unchanged.
 
 ## Shared cameras and pairing (SHELL-02)
 

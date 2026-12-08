@@ -69,6 +69,10 @@ network credentials, filenames, legal documents and camera protocol values are
 not translated. Camera abbreviations and units such as ISO, HEVC and GHz stay
 unchanged. The existing layout and video path are unchanged.
 
+Camera terms follow the DJI references listed in
+[`zh-Hans-terminology.md`](zh-Hans-terminology.md). Gimbal mode choices and known
+capture categories translate only for display, not as camera commands.
+
 Reviewed translations live in `tools/localization/*.zh-Hans.json`. Run
 `python3 tools/build_localization.py` after editing them; `--check` detects a
 stale generated catalog. Mandatory hosted tests drive the real Settings picker,

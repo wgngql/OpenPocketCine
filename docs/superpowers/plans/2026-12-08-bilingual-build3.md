@@ -32,9 +32,9 @@ research only, not replacements, compatibility claims or permission to copy thei
   translation fragments. Detect conflicting duplicates, invalid placeholders and empty strings.
   Keep English source values intact. Include explicit Chinese keys for visible connection, gimbal,
   system and report actions; unknown values fall back to English.
-- [ ] Add native checks for language persistence, lookup and verbatim user-data presentation.
+- [x] Add native checks for language persistence, lookup and verbatim user-data presentation.
   Exercise language selection and screenshots in simulator portrait and landscape when available.
-- [ ] Get separate-context code/resource review. Run portable tests, native tests, metadata and
+- [x] Get separate-context code/resource review. Run portable tests, native tests, metadata and
   resource checks. Report platform-infrastructure failures rather than calling all CI green.
 - [ ] Build app / Watch build 3. Verify the actual IPA includes the self-use flag, correct source,
   matching Watch build, English and Chinese resources, no provisioning profile and valid ZIP CRC.
@@ -53,7 +53,7 @@ part of this package. Actual camera continuity and readability require the opera
 ## Qualification Record
 
 - Test-first cloud run `47993214940` failed on the missing `AppLanguage` API before implementation.
-- Local resource tests failed on the missing catalog before generation. The final 817-entry
+- Local resource tests failed on the missing catalog before generation. The initial 818-entry
   catalog passes six resource/builder tests and four synthetic IPA-validator tests.
 - Separate-context reviews found format validation, duplicate-key handling, display casing and
   identity-as-phase issues. Each has a scoped fix and review follow-up; no blocking finding remains.
@@ -70,3 +70,15 @@ part of this package. Actual camera continuity and readability require the opera
   is retained as an opt-in 15-minute check. Process relaunch, touch hit-testing, physical rotation
   and camera continuity remain operator/device qualification, not hosted-test claims.
 - The app review is stacked in user-fork PR 3; shared UI is in user-fork PR 1. Neither is merged.
+- Run `48074837779`, source `17888c2` and shared pin `f6de975`, passed 87 portable
+  and 21 native tests with zero failures. Hosted screenshots and the unsigned app/Watch
+  archive succeeded. The downloaded IPA passed local metadata, language and ZIP checks:
+  SHA256 `98238db9bc178f3c2043829d57c6c3f649889eefa6ab785759fbd1e62fe0c08f`.
+  The optional process-level XCUI check was not run. This is retained qualification evidence,
+  not the final terminology-corrected delivery.
+- On 2026-12-09 the operator requested a DJI terminology review before delivery. A separate
+  review identified active-link, LUT-look, axis and pairing-copy corrections. The catalog
+  now has 842 entries, including missing gimbal/capture terms. Extended resource tests
+  failed on the old translations first, then passed after corrections. A new hosted capture
+  test checks translated vocabulary while an unknown value remains verbatim. A fresh cloud
+  qualification is required for these final presentation corrections.

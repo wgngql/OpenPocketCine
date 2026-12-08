@@ -234,7 +234,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "，云台偏航 %lld degrees，俯仰 %lld degrees"
+            "value": "，云台平移角 %lld 度，俯仰角 %lld 度"
           }
         }
       }
@@ -375,6 +375,23 @@
         }
       }
     },
+    "APERTURE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "APERTURE"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "光圈"
+          }
+        }
+      }
+    },
     "AUDIO": {
       "extractionState": "manual",
       "localizations": {
@@ -421,7 +438,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "连接中"
+            "value": "当前连接"
           }
         }
       }
@@ -761,7 +778,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "请在相机屏幕上批准配对"
+            "value": "请在相机屏幕上确认配对"
           }
         }
       }
@@ -898,6 +915,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "变速预览期间音频静音"
+          }
+        }
+      }
+    },
+    "Auto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动"
           }
         }
       }
@@ -1084,7 +1118,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "配对前，请关闭 DJI Frame Tap，并完全退出 DJI Mimo。"
+            "value": "配对前，请关闭 DJI Frame Tap，并强制退出 DJI Mimo。"
           }
         }
       }
@@ -1407,7 +1441,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "校准头部锁定"
+            "value": "校准头部朝向"
           }
         }
       }
@@ -1611,7 +1645,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "相机提示"
+            "value": "相机端确认提示"
           }
         }
       }
@@ -1798,7 +1832,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "选择外观"
+            "value": "选择 LUT 风格"
           }
         }
       }
@@ -3044,6 +3078,23 @@
         }
       }
     },
+    "Default": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "默认"
+          }
+        }
+      }
+    },
     "Delete": {
       "extractionState": "manual",
       "localizations": {
@@ -3469,6 +3520,23 @@
         }
       }
     },
+    "Direction Lock": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direction Lock"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "方向锁定"
+          }
+        }
+      }
+    },
     "Discard": {
       "extractionState": "manual",
       "localizations": {
@@ -3588,6 +3656,23 @@
         }
       }
     },
+    "Double-tap": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Double-tap"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "双击操作"
+          }
+        }
+      }
+    },
     "Download failed": {
       "extractionState": "manual",
       "localizations": {
@@ -3685,7 +3770,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "EV 测光表"
+            "value": "曝光表（EV）"
           }
         }
       }
@@ -3703,6 +3788,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "导出"
+          }
+        }
+      }
+    },
+    "EXPOSURE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EXPOSURE"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "曝光"
           }
         }
       }
@@ -3894,6 +3996,23 @@
         }
       }
     },
+    "Experimental": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experimental"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实验性功能"
+          }
+        }
+      }
+    },
     "Experimental. The compass above the joystick on the right is Calibrate Head Lock: that AirPods pose and that gimbal pose are shared forward. Head turns set matching pan and tilt angles within the gimbal’s range. Roll is shown only. Needs AirPods with motion (Pro, 3, Max, or later) in your ears. Off by default. The same control becomes STOP and clears the lock. On-screen stick, a game controller, and Motion Control takes priority.": {
       "extractionState": "manual",
       "localizations": {
@@ -3907,6 +4026,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "实验性功能。右侧摇杆上方的指南针用于校准头部锁定，将当时 AirPods 和云台的姿态共同设为前方。转动头部会在云台范围内设置相应的水平和俯仰角度，横滚仅显示。需佩戴支持运动感应的 AirPods（Pro、3、Max 或更新型号）。默认关闭。同一按钮会变为停止并清除锁定。屏幕摇杆、游戏控制器和运动控制具有更高优先级。"
+          }
+        }
+      }
+    },
+    "Exposure": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exposure"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "曝光"
           }
         }
       }
@@ -3996,6 +4132,23 @@
         }
       }
     },
+    "FOCUS": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FOCUS"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对焦"
+          }
+        }
+      }
+    },
     "FORMAT": {
       "extractionState": "manual",
       "localizations": {
@@ -4047,6 +4200,23 @@
         }
       }
     },
+    "Fast": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fast"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快速"
+          }
+        }
+      }
+    },
     "Favorite clip": {
       "extractionState": "manual",
       "localizations": {
@@ -4093,7 +4263,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "监看画面放大"
+            "value": "监看画面缩放算法"
           }
         }
       }
@@ -4178,7 +4348,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "用画面填满边框"
+            "value": "让监看画面填满显示区域"
           }
         }
       }
@@ -4280,7 +4450,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "使画面完整适应边框"
+            "value": "完整显示监看画面"
           }
         }
       }
@@ -4314,7 +4484,24 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "画面中的对焦框和人脸跟踪框。"
+            "value": "画面中的对焦框和人脸跟随框。"
+          }
+        }
+      }
+    },
+    "Follow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "默认增稳"
           }
         }
       }
@@ -5062,7 +5249,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "头部偏航 %lld degrees，俯仰 %lld degrees"
+            "value": "头部水平转角 %lld 度，俯仰角 %lld 度"
           }
         }
       }
@@ -5521,7 +5708,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "如果相机显示批准配对，请在相机屏幕上确认。首次配对最长可能需要等待 90 秒。"
+            "value": "如果相机出现配对确认提示，请在该相机屏幕上轻点确认。首次配对最多可能需要等待 90 秒。"
           }
         }
       }
@@ -5657,7 +5844,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "反转水平移动"
+            "value": "平移轴反向"
           }
         }
       }
@@ -5674,7 +5861,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "反转俯仰移动"
+            "value": "俯仰轴反向"
           }
         }
       }
@@ -6070,6 +6257,23 @@
         }
       }
     },
+    "Level gimbal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Level gimbal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "云台调平"
+          }
+        }
+      }
+    },
     "Licenses": {
       "extractionState": "manual",
       "localizations": {
@@ -6439,7 +6643,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "外观"
+            "value": "LUT 风格"
           }
         }
       }
@@ -6456,7 +6660,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "查看批准或配对提示"
+            "value": "留意配对确认提示"
           }
         }
       }
@@ -6490,7 +6694,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "外观效果仅应用于此手机，相机上的文件保持不变。"
+            "value": "LUT 风格仅用于本机监看，不改变相机上的原始文件。"
           }
         }
       }
@@ -6610,6 +6814,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "放大"
+          }
+        }
+      }
+    },
+    "Manual": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手动"
           }
         }
       }
@@ -6899,6 +7120,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "画面就绪后将打开监看界面"
+          }
+        }
+      }
+    },
+    "Mono": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mono"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单声道"
           }
         }
       }
@@ -7358,6 +7596,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "无"
+          }
+        }
+      }
+    },
+    "Normal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "普通"
           }
         }
       }
@@ -7918,7 +8173,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "打开视频连接"
+            "value": "建立图传连接"
           }
         }
       }
@@ -7969,7 +8224,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在打开视频连接…"
+            "value": "正在建立图传连接…"
           }
         }
       }
@@ -9300,6 +9555,23 @@
         }
       }
     },
+    "Recenter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recenter"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "云台回中"
+          }
+        }
+      }
+    },
     "Reconnect": {
       "extractionState": "manual",
       "localizations": {
@@ -9992,7 +10264,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "将曝光恢复为 Auto"
+            "value": "恢复自动曝光"
           }
         }
       }
@@ -10133,6 +10405,23 @@
         }
       }
     },
+    "SHUTTER": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SHUTTER"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快门"
+          }
+        }
+      }
+    },
     "SIZE": {
       "extractionState": "manual",
       "localizations": {
@@ -10162,7 +10451,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "本次连接使用的 Wi-Fi 名称。密码仅保存在本机 iOS 钥匙串中。"
+            "value": "本次连接使用的 Wi-Fi 名称。密码保存在本机的 iOS 钥匙串中。"
           }
         }
       }
@@ -11017,6 +11306,23 @@
         }
       }
     },
+    "Showcase": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Showcase"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展示模式"
+          }
+        }
+      }
+    },
     "Shown": {
       "extractionState": "manual",
       "localizations": {
@@ -11170,6 +11476,23 @@
         }
       }
     },
+    "Slow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slow"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "慢速"
+          }
+        }
+      }
+    },
     "Slowly tilt the lens up": {
       "extractionState": "manual",
       "localizations": {
@@ -11251,6 +11574,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "平滑度"
+          }
+        }
+      }
+    },
+    "Soft": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soft"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "柔和"
           }
         }
       }
@@ -11544,6 +11884,23 @@
         }
       }
     },
+    "Stereo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stereo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立体声"
+          }
+        }
+      }
+    },
     "Still looking": {
       "extractionState": "manual",
       "localizations": {
@@ -11692,7 +12049,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "停止主体跟踪"
+            "value": "停止主体跟随"
           }
         }
       }
@@ -12083,7 +12440,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "相机未通过 Wi-Fi 响应。请关闭 DJI Frame Tap，在附近所有手机上完全退出 DJI Mimo，并暂停 VPN 或广告拦截器后重试。"
+            "value": "相机未通过 Wi-Fi 响应。请关闭 DJI Frame Tap，在附近所有手机上强制退出 DJI Mimo，并暂停 VPN 或广告拦截器后重试。"
           }
         }
       }
@@ -12117,7 +12474,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "相机响应超时。请检查蓝牙，关闭 DJI Frame Tap，并在附近所有手机上完全退出 DJI Mimo 后重试。"
+            "value": "相机响应超时。请检查蓝牙，关闭 DJI Frame Tap，并在附近所有手机上强制退出 DJI Mimo 后重试。"
           }
         }
       }
@@ -12151,7 +12508,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "相机已结束连接。请关闭 DJI Frame Tap，并在附近所有手机上完全退出 DJI Mimo 后重试。"
+            "value": "相机已结束连接。请关闭 DJI Frame Tap，并在附近所有手机上强制退出 DJI Mimo 后重试。"
           }
         }
       }
@@ -12168,7 +12525,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "相机尚未准备好重新配对。请在相机附近的所有手机上完全退出 DJI Mimo，稍等几秒后重试。"
+            "value": "相机尚未准备好重新配对。请在相机附近的所有手机上强制退出 DJI Mimo，稍等几秒后重试。"
           }
         }
       }
@@ -12270,7 +12627,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "此网络未能确认是所选相机。请检查设置中的 Wi-Fi 网络。"
+            "value": "未能通过此网络识别出所选相机。请在设置中检查 Wi-Fi 网络。"
           }
         }
       }
@@ -12479,6 +12836,40 @@
         }
       }
     },
+    "Tilt Locked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tilt Locked"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "俯仰锁定"
+          }
+        }
+      }
+    },
+    "Tilt locked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tilt locked"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "俯仰锁定"
+          }
+        }
+      }
+    },
     "Tilt up and lean to one side": {
       "extractionState": "manual",
       "localizations": {
@@ -12661,7 +13052,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "请关闭 DJI Frame Tap，并在相机附近的所有手机上完全退出 DJI Mimo。确认相机已开机并激活，然后将手机靠近相机。"
+            "value": "请关闭 DJI Frame Tap，并在相机附近的所有手机上强制退出 DJI Mimo。确认相机已开机并激活，然后将手机靠近相机。"
           }
         }
       }
@@ -13018,7 +13409,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "视频连接"
+            "value": "图传连接"
           }
         }
       }
@@ -13189,6 +13580,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "波形"
+          }
+        }
+      }
+    },
+    "WB": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WB"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白平衡"
           }
         }
       }
@@ -13596,7 +14004,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "偏航"
+            "value": "平移"
           }
         }
       }

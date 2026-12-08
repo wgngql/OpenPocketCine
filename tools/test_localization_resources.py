@@ -24,6 +24,13 @@ class BilingualResourcesTests(unittest.TestCase):
             "Controls": "控制", "Gimbal": "云台", "System": "系统", "Idle": "待机",
             "Head Tracking (Experimental)": "头部跟随（实验性）",
             "Manual camera Wi-Fi": "手动连接相机 Wi-Fi", "Copy password": "复制密码",
+            "Active link": "当前连接", "Look": "LUT 风格", "Choose look": "选择 LUT 风格",
+            "Invert pan": "平移轴反向", "Invert tilt": "俯仰轴反向",
+            "YAW": "平移", "PITCH": "俯仰", "Calibrate Head Lock": "校准头部朝向",
+            "Follow": "默认增稳", "Tilt locked": "俯仰锁定", "Recenter": "云台回中",
+            "SHUTTER": "快门", "EXPOSURE": "曝光", "WB": "白平衡", "FOCUS": "对焦",
+            "Head yaw %lld degrees, pitch %lld degrees": "头部水平转角 %lld 度，俯仰角 %lld 度",
+            ", gimbal yaw %lld degrees, pitch %lld degrees": "，云台平移角 %lld 度，俯仰角 %lld 度",
         }
         for key, chinese in expected.items():
             with self.subTest(key=key):
