@@ -17,18 +17,18 @@ research only, not replacements, compatibility claims or permission to copy thei
 
 ## Tasks
 
-- [ ] Add portable language-contract tests: English default/fallback, Simplified Chinese identity,
+- [x] Add portable language-contract tests: English default/fallback, Simplified Chinese identity,
   stable stored values and native language names. Trigger the self-use branch workflow and observe
   missing APIs fail before implementation. Add catalog contract checks before catalog generation.
-- [ ] Add `AppLanguage.swift` in the app's portable target. Bind the app root and Settings row to
+- [x] Add `AppLanguage.swift` in the app's portable target. Bind the app root and Settings row to
   `OpenPocketCine.language` using AppStorage. Inject locale around the existing root, never `.id(locale)`.
-- [ ] MonitorUI worker owns semantic localization in `Sources/MonitorUI/` and translations in
+- [x] MonitorUI worker owns semantic localization in `Sources/MonitorUI/` and translations in
   `tools/localization/monitor-ui.zh-Hans.json`. Do not localize device/user data or change layout.
-- [ ] Camera-controls worker owns `Sources/OpenCineCameraControls/` localization and its optional
+- [x] Camera-controls worker owns `Sources/OpenCineCameraControls/` localization and its optional
   Settings language-source row, plus `tools/localization/camera-controls.zh-Hans.json`.
 - [ ] Parent owns app-specific localization and `tools/localization/app.zh-Hans.json`, catalog
   generation/verification, the shared dependency bootstrap and pinned user-fork integration.
-- [ ] Generate `ios/OpenPocketCine/Resources/Localizable.xcstrings` from the three structured
+- [x] Generate `ios/OpenPocketCine/Resources/Localizable.xcstrings` from the three structured
   translation fragments. Detect conflicting duplicates, invalid placeholders and empty strings.
   Keep English source values intact. Include explicit Chinese keys for visible connection, gimbal,
   system and report actions; unknown values fall back to English.

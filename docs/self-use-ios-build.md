@@ -1,14 +1,16 @@
 # Self-use iOS cloud build
 
 This fork can build iOS from Windows using the `Self-use iOS build` GitHub
-Actions workflow. Build 2 enables the experimental manual-network adaptation
-described below; build 1 was the unmodified app baseline.
+Actions workflow. Build 3 adds English / Simplified Chinese selection to the
+experimental build-2 manual-network adaptation described below. Build 1 was
+the unmodified app baseline. Keep the last working build-2 package for rollback.
 The workflow runs on a public repository only, on GitHub-hosted macOS, and has
 no release, publishing, signing or scheduled steps.
 
 ## Build
 
-1. Push build changes to `ci/self-use-ios` or `fix/free-signing-connection`.
+1. Push build changes to `ci/self-use-ios`, `fix/free-signing-connection` or
+   `feat/ios-bilingual-build3`.
    The workflow starts automatically.
 2. Open the run in the repository's Actions tab.
 3. After success, download the `self-use-ios-<run number>` artifact within seven days.
@@ -16,7 +18,8 @@ no release, publishing, signing or scheduled steps.
 The workflow can also be started manually after its file exists on the default
 branch. Changes should remain on a branch and go through review before merging.
 
-The job uses the existing `opencine-pins.txt` dependency revision, runs repository
+The job uses the exact `opencine-pins.txt` revision from the user-owned dependency
+fork selected by `opencine-base-url.txt`. It runs repository
 hygiene, workflow lint, secret checks and portable Swift tests, then generates
 the existing Xcode project and archives for a generic iPhone device. The source
 and Xcode versions, test log and archive log are retained with the package.
@@ -39,7 +42,7 @@ does not include Hotspot or Access WiFi information for free Apple Developer
 profiles. The original app requests both entitlements. Removing them to permit
 signing does not make the automatic camera Wi-Fi connection work.
 
-Build 2 passes `OPC_SELF_USE_MANUAL_WIFI=YES`, expands it into the explicit
+Builds 2 and 3 pass `OPC_SELF_USE_MANUAL_WIFI=YES`, expand it into the explicit
 `OPCSelfUseManualWiFi` Info.plist key and clears the requested signing entitlements.
 The normal build defaults to `NO`. A custom `INFOPLIST_KEY_` build argument alone
 did not persist this key, so the workflow verifies the actual packaged IPA with
@@ -53,13 +56,30 @@ before starting the normal live connection. No system SSID is fabricated.
 
 The manual prompt times out after two minutes or ends on cancellation. Retry
 starts a fresh prompt; an old confirmation cannot approve a new connection.
-Physical camera joining and first picture still require testing on the iPhone.
+The operator observed joining and first picture on build 2 after DJI Mimo woke
+the camera AP. Independent AP wake is still unresolved. Build 3 preserves that
+network behavior; it does not remove the current Mimo workaround.
+
+### Language Selection
+
+Open Settings > System > Language / 语言 and choose English or 简体中文.
+English is the default, and the explicit choice is retained after relaunch.
+The app updates its locale without replacing the session root. Camera names,
+network credentials, filenames, legal documents and camera protocol values are
+not translated. Camera abbreviations and units such as ISO, HEVC and GHz stay
+unchanged. The existing layout and video path are unchanged.
+
+Reviewed translations live in `tools/localization/*.zh-Hans.json`. Run
+`python3 tools/build_localization.py` after editing them; `--check` detects a
+stale generated catalog. Cloud tests exercise language switching, relaunch and
+portrait/landscape settings. The archive gate verifies compiled English and
+Chinese resources in the actual IPA.
 
 ### Updating the Installed Test App
 
 Use the same Apple account and the same automatic bundle-ID setting in Sideloadly.
 Load the new unsigned IPA and install over the old app; do not uninstall first.
-Confirm the installed version is `1.0.0 (2)`. If the signing tool chooses another
+Confirm the installed version is `1.0.0 (3)`. If the signing tool chooses another
 identifier, stop rather than deleting the existing app or its saved data.
 
 The self-use feedback action exports a local report and does not submit to the

@@ -44,6 +44,12 @@ thermal performance or physical display scanout.
 
 More: [iOS app](../../apps/ios/).
 
+The user-fork self-use build 3 offers English / 简体中文 in Settings > System >
+Language / 语言. The selection is retained after relaunch. It preserves the
+build-2 manual camera-Wi-Fi workflow and existing picture/layout behavior;
+independent camera AP activation still needs investigation. This language option
+is an iOS self-use exception, not a change to the upstream or Android releases.
+
 ## Android
 
 Needs Android Studio / JDK 17+ and the Swift Android SDK pin in `ANDROID.md`
