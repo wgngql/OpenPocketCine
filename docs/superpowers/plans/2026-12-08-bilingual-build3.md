@@ -87,3 +87,8 @@ part of this package. Actual camera continuity and readability require the opera
   selects an explicit main-bundle language resource using the injected locale.
   Run `48103130423` was canceled early to include this correction and a hosted
   gimbal-language regression test in the final candidate.
+- Run `48104230689` passed the portable/native gates, API export, device archive
+  and IPA validation. Artifact creation then failed with `ENOTFOUND`; the run has
+  no downloadable artifact. This is not a delivered package. The workflow now
+  retries artifact retention up to three times and still fails if all attempts
+  fail. No product code changes accompany this delivery retry.

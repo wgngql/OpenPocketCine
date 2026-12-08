@@ -180,10 +180,33 @@ jobs:
             echo 'Physical-device connection and AirPods head tracking are not validated.'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Retain build package and diagnostics
+        id: upload-package
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: self-use-ios-${{ github.run_number }}
           path: ${{ runner.temp }}/self-use-ios
           retention-days: 7
           if-no-files-found: warn
+          overwrite: true
+      - name: Retry retaining the package after a transient service error
+        id: upload-retry
+        if: always() && steps.upload-package.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: self-use-ios-${{ github.run_number }}
+          path: ${{ runner.temp }}/self-use-ios
+          retention-days: 7
+          if-no-files-found: warn
+          overwrite: true
+      - name: Final attempt to retain the verified package
+        if: always() && steps.upload-package.outcome == 'failure' && steps.upload-retry.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: self-use-ios-${{ github.run_number }}
+          path: ${{ runner.temp }}/self-use-ios
+          retention-days: 7
+          if-no-files-found: warn
+          overwrite: true
