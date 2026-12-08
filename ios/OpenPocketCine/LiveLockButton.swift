@@ -19,7 +19,7 @@ struct LiveLockButton: View {
                 .frame(width: size * 26 / 54, height: size * 26 / 54)
         }
         .sensoryFeedback(.impact(weight: .medium), trigger: locked)
-        .accessibilityLabel(locked ? "Unlock monitor controls" : "Lock monitor controls")
+        .accessibilityLabel(Text(LocalizedStringKey(locked ? "Unlock monitor controls" : "Lock monitor controls")))
         .accessibilityHint("Prevents accidental camera and View Assist changes")
         .accessibilityIdentifier("monitor.system.lock")
     }

@@ -2,7 +2,7 @@ name: Self-use iOS build
 
 on:
   push:
-    branches: [ci/self-use-ios, fix/free-signing-connection]
+    branches: [ci/self-use-ios, fix/free-signing-connection, feat/ios-bilingual-build3]
     paths:
       - '.github/workflows/self-use-ios.yml'
       - 'Sources/**'
@@ -10,9 +10,19 @@ on:
       - 'ios/**'
       - 'Package.swift'
       - 'opencine-pins.txt'
+      - 'opencine-base-url.txt'
+      - 'scripts/checkout-opencine.sh'
+      - 'tools/build_localization.py'
+      - 'tools/localization/**'
+      - 'tools/test_localization_resources.py'
       - 'tools/verify-self-use-ipa.py'
       - 'tools/test_self_use_ipa.py'
   workflow_dispatch:
+    inputs:
+      run_xcui:
+        description: Also run the optional system-automation language test
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -27,7 +37,7 @@ jobs:
     if: ${{ !github.event.repository.private }}
     # Standard public Intel runner: more memory for the device archive.
     runs-on: macos-26-intel
-    timeout-minutes: 70
+    timeout-minutes: 90
     defaults:
       run:
         shell: bash
@@ -44,6 +54,8 @@ jobs:
         run: |
           just hygiene lint-actions secrets
           python3 -m unittest discover -s tools -p test_self_use_ipa.py
+          python3 tools/build_localization.py --check
+          python3 -m unittest discover -s tools -p test_localization_resources.py
       - name: Check out the pinned shared dependency
         run: scripts/checkout-opencine.sh
       - name: Record build inputs
@@ -64,18 +76,76 @@ jobs:
           just swift-test 2>&1 | tee "$RUNNER_TEMP/self-use-ios/swift-test.log"
       - name: Generate the Xcode project
         run: just ios-generate
-      - name: Verify the native manual-network adapter
+      - name: Verify native adapters and language resources
         run: |
           set -euo pipefail
           device_id="$(xcrun simctl list devices available | awk -F '[()]' '/iPhone/ && !found { print $2; found = 1 }')"
           xcodebuild -project ios/OpenPocketCine.xcodeproj -scheme OpenPocketCine \
             -destination "platform=iOS Simulator,id=$device_id" \
             -derivedDataPath "$RUNNER_TEMP/self-use-simulator" \
+            -resultBundlePath "$RUNNER_TEMP/native-tests.xcresult" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/self-use-simulator/SourcePackages" \
+            -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates \
             -skipMacroValidation -skipPackagePluginValidation \
             -parallel-testing-enabled NO \
             -only-testing:OpenPocketCineTests/SelfUseNetworkAdapterTests \
+            -only-testing:OpenPocketCineTests/AppLanguageResourceTests \
+            -only-testing:OpenPocketCineTests/AppLanguageIntegrationTests \
+            -only-testing:OpenPocketCineTests/MonitorLocalizationDataBoundaryTests \
+            -only-testing:OpenPocketCineTests/MonitorSettingsCompositionTests \
             ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO OPC_SELF_USE_MANUAL_WIFI=YES \
             test 2>&1 | tee "$RUNNER_TEMP/self-use-ios/native-tests.log"
+      - name: Exercise bilingual presentation and relaunch
+        if: github.event_name == 'workflow_dispatch' && inputs.run_xcui
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          device_id="$(xcrun simctl list devices available | awk -F '[()]' '/iPhone/ && !found { print $2; found = 1 }')"
+          open -a Simulator
+          xcrun simctl bootstatus "$device_id" -b
+          xcodebuild -project ios/OpenPocketCine.xcodeproj -scheme OpenPocketCineUIReview \
+            -destination "platform=iOS Simulator,id=$device_id" \
+            -derivedDataPath "$RUNNER_TEMP/self-use-simulator" \
+            -resultBundlePath "$RUNNER_TEMP/bilingual-tests.xcresult" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/self-use-simulator/SourcePackages" \
+            -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates \
+            -skipMacroValidation -skipPackagePluginValidation \
+            -parallel-testing-enabled NO \
+            -only-testing:OpenPocketCineUITests/LanguageSwitchUITests \
+            ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO OPC_SELF_USE_MANUAL_WIFI=YES \
+            test 2>&1 | tee "$RUNNER_TEMP/self-use-ios/language-ui-tests.log"
+      - name: Retain bilingual screenshots
+        if: always()
+        run: |
+          if [ -d "$RUNNER_TEMP/native-tests.xcresult" ]; then
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/native-tests.xcresult" \
+              --output-path "$RUNNER_TEMP/self-use-ios/screenshots"
+          fi
+          if [ -d "$RUNNER_TEMP/bilingual-tests.xcresult" ]; then
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/bilingual-tests.xcresult" \
+              --output-path "$RUNNER_TEMP/self-use-ios/xcui-screenshots"
+          fi
+      - name: Export changed shared public API from compiled modules
+        env:
+          ATLAS_API_DERIVED: ${{ runner.temp }}/self-use-simulator
+          API_OUTPUT: ${{ runner.temp }}/self-use-ios/api
+        run: |
+          PYTHONPATH=../OpenCine/atlas/tools python3 - <<'PY'
+          import os
+          import tempfile
+          from pathlib import Path
+          import api
+          root = Path('../OpenCine').resolve()
+          products = api.products_dir(root)
+          if products is None:
+              raise SystemExit('Compiled shared modules are missing')
+          output = Path(os.environ['API_OUTPUT'])
+          output.mkdir(parents=True, exist_ok=True)
+          with tempfile.TemporaryDirectory() as scratch:
+              for module in ('MonitorUI', 'OpenCineCameraControls'):
+                  (output / (module + '.txt')).write_text(
+                      api.digest(root, module, products, scratch), encoding='utf-8')
+          PY
       - name: Archive for iPhone without signing
         run: |
           set -euo pipefail
@@ -83,10 +153,12 @@ jobs:
             -configuration Release -destination 'generic/platform=iOS' \
             -derivedDataPath "$RUNNER_TEMP/self-use-derived" \
             -archivePath "$RUNNER_TEMP/OpenPocketCine.xcarchive" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/self-use-simulator/SourcePackages" \
+            -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates \
             -skipMacroValidation -skipPackagePluginValidation \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= \
             CODE_SIGN_ENTITLEMENTS= OPC_SELF_USE_MANUAL_WIFI=YES \
-            CURRENT_PROJECT_VERSION=2 INFOPLIST_KEY_CFBundleVersion=2 \
+            CURRENT_PROJECT_VERSION=3 INFOPLIST_KEY_CFBundleVersion=3 \
             archive 2>&1 | tee "$RUNNER_TEMP/self-use-ios/archive.log"
       - name: Package unsigned IPA
         run: |
@@ -98,7 +170,8 @@ jobs:
           ditto -c -k --keepParent "$staging/Payload" \
             "$staging/OpenPocketCine-unsigned.ipa"
           python3 tools/verify-self-use-ipa.py "$staging/OpenPocketCine-unsigned.ipa" \
-            --revision "$GITHUB_SHA" > "$RUNNER_TEMP/self-use-ios/verified.json"
+            --revision "$GITHUB_SHA" --build 3 --require-languages \
+            > "$RUNNER_TEMP/self-use-ios/verified.json"
           mv "$staging/OpenPocketCine-unsigned.ipa" "$RUNNER_TEMP/self-use-ios/OpenPocketCine-unsigned.ipa"
           {
             echo '## Unsigned iPhone build'
@@ -107,10 +180,33 @@ jobs:
             echo 'Physical-device connection and AirPods head tracking are not validated.'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Retain build package and diagnostics
+        id: upload-package
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: self-use-ios-${{ github.run_number }}
           path: ${{ runner.temp }}/self-use-ios
           retention-days: 7
           if-no-files-found: warn
+          overwrite: true
+      - name: Retry retaining the package after a transient service error
+        id: upload-retry
+        if: always() && steps.upload-package.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: self-use-ios-${{ github.run_number }}
+          path: ${{ runner.temp }}/self-use-ios
+          retention-days: 7
+          if-no-files-found: warn
+          overwrite: true
+      - name: Final attempt to retain the verified package
+        if: always() && steps.upload-package.outcome == 'failure' && steps.upload-retry.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: self-use-ios-${{ github.run_number }}
+          path: ${{ runner.temp }}/self-use-ios
+          retention-days: 7
+          if-no-files-found: warn
+          overwrite: true

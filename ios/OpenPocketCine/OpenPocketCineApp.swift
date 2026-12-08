@@ -26,7 +26,7 @@ struct OpenPocketCineApp: App {
 
     var body: some Scene {
         WindowGroup {
-            root
+            AppLanguageScope(content: root)
                 .observeMonitorWindowGeometry()
                 // The monitor's lock button also holds the screen rotation.
                 .monitorRotationLock(appDelegate.monitorRotation)

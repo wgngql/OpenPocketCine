@@ -172,6 +172,8 @@ targets:
     sources:
       - OpenPocketCineTests
       - ../../OpenCine/Tests/MonitorUITests/MonitorPortraitHeaderClearanceTests.swift
+      - ../../OpenCine/Tests/MonitorUITests/MonitorLocalizationDataBoundaryTests.swift
+      - ../../OpenCine/Tests/OpenCineCameraControlsTests/MonitorSettingsCompositionTests.swift
     dependencies:
       # The shared hosted-test wait; dependency-free, so no second copy of a host module.
       - package: OpenCine

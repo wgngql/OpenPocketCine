@@ -20,6 +20,7 @@ enum SettingsHelpCopy {
 
 
 struct SettingsRootView: View {
+    @AppStorage(AppLanguage.preferenceKey) private var language = AppLanguage.english.rawValue
     var safeArea: EdgeInsets = EdgeInsets()
     var onClose: (() -> Void)? = nil
     @Environment(AppModel.self) private var model
@@ -29,7 +30,17 @@ struct SettingsRootView: View {
             preferences: OperatorPrefs.common, display: OperatorPrefs.display, assist: model.assist,
             library: model.session.mediaLibrary, operatorSession: model.operatorSession,
             configuration: configuration.withCameraPresets(model.cameraPresets)
-                .withLiveStream(model.liveStream))
+                .withLiveStream(model.liveStream)
+                .withLocalizedPhaseLabels()
+                .withLanguageSelection(options: AppLanguage.allCases.map(\.nativeName), selection: languageSelection))
+    }
+
+    private var languageSelection: Binding<String> {
+        Binding(get: { AppLanguage.saved(language).nativeName }, set: { name in
+            if let selected = AppLanguage.allCases.first(where: { $0.nativeName == name }) {
+                language = selected.rawValue
+            }
+        })
     }
 
     private var configuration: MonitorOperatorSettingsConfiguration<MonitorLUTLooks> {

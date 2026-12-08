@@ -114,15 +114,17 @@ struct ManualCameraWiFiSheet: View {
         NavigationStack {
             Form {
                 Section("Camera network") {
-                    Text(request.ssid).font(.body.monospaced()).textSelection(.enabled)
+                    Text(verbatim: request.ssid).font(.body.monospaced()).textSelection(.enabled)
                     HStack {
-                        Text(revealPassword ? request.password : "Password hidden")
-                            .font(.body.monospaced())
+                        Group {
+                            if revealPassword { Text(verbatim: request.password) }
+                            else { Text("Password hidden") }
+                        }.font(.body.monospaced())
                         Spacer()
                         Button { revealPassword.toggle() } label: {
                             (revealPassword ? MonitorIcon.eyeOff : MonitorIcon.eye).frame(width: 22, height: 22)
                         }
-                        .accessibilityLabel(revealPassword ? "Hide password" : "Show password")
+                        .accessibilityLabel(Text(LocalizedStringKey(revealPassword ? "Hide password" : "Show password")))
                     }
                     Button {
                         UIPasteboard.general.setItems([["public.utf8-plain-text": request.password]],
@@ -166,7 +168,7 @@ struct LocalDiagnosticsSheet: View {
                         case .failed(let message): failure = message
                         }
                     }
-                    if let failure { Text(failure).foregroundStyle(.red) }
+                    if let failure { Text(LocalizedStringKey(failure)).foregroundStyle(.red) }
                 }
             }
             .navigationTitle("Local diagnostics")

@@ -18,8 +18,26 @@ Self-use feedback opens a local report export, not the upstream submission form;
 automatic reporting destinations are disabled. Packet payloads are redacted in
 new journals and when exporting historical lines. Legal notices stay intact.
 Automated qualification is recorded in the self-use workflow; physical manual
-joining, identity verification and first live picture remain unverified until
-the operator tests the new device build.
+joining, identity verification and first live picture were operator-observed in
+build 2 after DJI Mimo activated the camera AP. Independent AP activation remains
+unverified and is not repaired by the bilingual candidate.
+
+## Self-use iOS Bilingual Exception
+
+The build-3 candidate adds an app-owned English / Simplified Chinese catalog and
+a persistent language selector in Settings > System. Shared SwiftUI components
+localize semantic operator labels only; saved camera names, SSIDs, passwords,
+filenames and protocol values remain data. English remains the default. Locale
+updates do not replace the root identity or invoke connection actions.
+
+This is an iOS self-use exception; Android keeps its current language behavior.
+Camera AP activation, renderer quality, preview-switch blur and layout redesign
+are outside this candidate. Simulator language and packaged-resource results are
+recorded with its cloud build; physical continuity still needs the operator test.
+Chinese camera terminology is reviewed against DJI references in
+[`zh-Hans-terminology.md`](zh-Hans-terminology.md). Gimbal option labels and a
+closed set of capture categories translate at presentation only; their stored
+selection values and camera commands are unchanged.
 
 ## Shared cameras and pairing (SHELL-02)
 

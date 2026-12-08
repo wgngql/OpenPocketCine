@@ -1001,12 +1001,12 @@ private struct WatcherRecordConfirmation: ViewModifier {
     func body(content: Content) -> some View {
         content
             .confirmationDialog(
-                model.session.status.isRecording ? "Stop recording?" : "Start recording?",
+                LocalizedStringKey(model.session.status.isRecording ? "Stop recording?" : "Start recording?"),
                 isPresented: $model.watcherRecordConfirm,
                 titleVisibility: .visible
             ) {
                 Button(
-                    model.session.status.isRecording ? "Stop" : "Start",
+                    LocalizedStringKey(model.session.status.isRecording ? "Stop" : "Start"),
                     role: model.session.status.isRecording ? .destructive : nil
                 ) {
                     model.confirmWatcherRecording()
@@ -1133,7 +1133,7 @@ struct LinkExperience: View {
         ) {
             Button("OK", role: .cancel) { diagnosticsFailure = nil }
         } message: {
-            Text(diagnosticsFailure ?? "")
+            Text(LocalizedStringKey(diagnosticsFailure ?? ""))
         }
         // The app's one problem report, above every cover: a draft opened from Settings
         // survives the camera session ending and the cover closing (A2-24).

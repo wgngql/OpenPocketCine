@@ -13,7 +13,8 @@ SPEC.loader.exec_module(MODULE)
 
 
 class SelfUseIPATests(unittest.TestCase):
-    def package(self, directory, *, flag="YES", build="2", watch="2", revision="synthetic-revision", binary=True):
+    def package(self, directory, *, flag="YES", build="2", watch="2", revision="synthetic-revision", binary=True,
+                languages=False):
         path = Path(directory) / "test.ipa"
         info = {
             "CFBundleShortVersionString": "1.0.0", "CFBundleVersion": build,
@@ -29,6 +30,10 @@ class SelfUseIPATests(unittest.TestCase):
             archive.writestr("Payload/OpenPocketCine.app/Watch/Test.app/Info.plist", plistlib.dumps({
                 "CFBundleIdentifier": "com.opencapture.openpocketcine.watchkitapp", "CFBundleVersion": watch,
             }, fmt=fmt))
+            if languages:
+                for language, word in (("en", "Continue"), ("zh-Hans", "继续")):
+                    archive.writestr(f"Payload/OpenPocketCine.app/{language}.lproj/Localizable.strings",
+                                     plistlib.dumps({"Continue": word}, fmt=plistlib.FMT_BINARY))
         return path
 
     def test_accepts_explicit_mode_in_xml_and_binary_packages(self):
@@ -50,6 +55,15 @@ class SelfUseIPATests(unittest.TestCase):
             for changes in ({"build": "1"}, {"watch": "1"}, {"revision": "wrong"}):
                 with self.subTest(changes=changes), self.assertRaises(ValueError):
                     MODULE.verify(self.package(directory, **changes), "synthetic-revision")
+
+    def test_build_three_requires_both_compiled_languages(self):
+        with tempfile.TemporaryDirectory() as directory:
+            missing = self.package(directory, build="3", watch="3")
+            with self.assertRaisesRegex(ValueError, "Missing packaged language"):
+                MODULE.verify(missing, build="3", require_languages=True)
+            complete = self.package(directory, build="3", watch="3", languages=True)
+            result = MODULE.verify(complete, build="3", require_languages=True)
+            self.assertEqual(result["languages"], ["en", "zh-Hans"])
 
 
 if __name__ == "__main__":
