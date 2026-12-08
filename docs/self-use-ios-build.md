@@ -39,7 +39,11 @@ does not include Hotspot or Access WiFi information for free Apple Developer
 profiles. The original app requests both entitlements. Removing them to permit
 signing does not make the automatic camera Wi-Fi connection work.
 
-Build 2 sets `OPCSelfUseManualWiFi` and clears the requested signing entitlements.
+Build 2 passes `OPC_SELF_USE_MANUAL_WIFI=YES`, expands it into the explicit
+`OPCSelfUseManualWiFi` Info.plist key and clears the requested signing entitlements.
+The normal build defaults to `NO`. A custom `INFOPLIST_KEY_` build argument alone
+did not persist this key, so the workflow verifies the actual packaged IPA with
+`tools/verify-self-use-ipa.py` before moving it into the downloadable artifact.
 It supports the camera's own Wi-Fi only. Bluetooth approval and credential reads
 stay unchanged. In the manual-network sheet, copy the password if needed, join
 the displayed network in iPhone Settings, return, confirm the selected network
