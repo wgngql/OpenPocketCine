@@ -25,14 +25,15 @@ extension DjiAppleTransportHost {
     }
 }
 
-/// Preserve the existing raw GATT file separately from the app's redacted control journal.
+/// Keep the separate GATT journal, but never persist characteristic value bytes.
 private func persistPocketBluetoothGatt(_ text: String) {
     DispatchQueue.global(qos: .utility).async {
         guard
             let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)
                 .first?.appendingPathComponent("ble-gatt.log")
         else { return }
-        let row = Data("\(ISO8601DateFormatter().string(from: Date())) \(text)\n".utf8)
+        let safe = PocketDiagnosticPrivacy.redact(text)
+        let row = Data("\(ISO8601DateFormatter().string(from: Date())) \(safe)\n".utf8)
         if FileManager.default.fileExists(atPath: url.path) {
             if let handle = try? FileHandle(forWritingTo: url) {
                 defer { try? handle.close() }

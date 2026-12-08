@@ -22,6 +22,7 @@ import OpenCineMedia
 @MainActor
 @Observable
 final class CameraSession {
+    let selfUseConnection = SelfUseConnection()
 
     var phase: ConnectionPhase = .idle {
         didSet {
@@ -217,14 +218,20 @@ final class CameraSession {
     @ObservationIgnored private let cameraHotspot = CameraHotspotSystem()
     private var networkHost: DjiAppleTransportHost {
         var host = DjiAppleTransportHost.pocket
-        host.hotspot = cameraHotspot.host
+        host.hotspot = SelfUseBuild.manualWiFi ? SelfUseConnection.hotspotGuard : cameraHotspot.host
         return host
     }
     private var connectionTransport: DjiAppleConnectionTransport {
         #if DEBUG
             if let trace = connectionNativePeers { return trace.transport }
         #endif
-        return .init(bluetooth: ble, host: networkHost)
+        let transport = DjiAppleConnectionTransport(bluetooth: ble, host: networkHost)
+        guard SelfUseBuild.manualWiFi else { return transport }
+        return selfUseConnection.adapt(transport, camera: { [weak self] in self?.connectedCamera }, host: networkHost,
+            rememberCredentials: { [weak self] ssid, password in
+                guard let self, let target = self.connectedCamera else { return }
+                self.persistWifiCreds(camera: target, ssid: ssid, password: password)
+            }, cancelConnection: { [weak self] in self?.disconnect() })
     }
     private var connectionTiming: DjiAppleConnectionTiming {
         #if DEBUG
@@ -760,6 +767,10 @@ final class CameraSession {
         recoveryAttempt: DjiAppleRecoveryEpisode.Attempt? = nil) -> DJIConnectionRoute? {
         let isCurrent = { recoveryAttempt?.isCurrent ?? true }
         guard isCurrent(), !isMultiviewBorrowed else { return nil }
+        if SelfUseBuild.manualWiFi, connectionSetup != .cameraWiFi {
+            phase = .failed(ManualCameraWiFiJoin.Failure.unsupportedRoute.localizedDescription)
+            return nil
+        }
         if !preserveMonitor {
             controlBinding.beginConnection()
             guard isCurrent() else { return nil }

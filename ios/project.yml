@@ -123,6 +123,7 @@ targets:
         DEVELOPMENT_TEAM: "4V4EGQ6LZA"
         CODE_SIGN_STYLE: Automatic
         GENERATE_INFOPLIST_FILE: YES
+        OPC_SELF_USE_MANUAL_WIFI: "NO"
         INFOPLIST_KEY_CFBundleDisplayName: OpenPocketCine
         INFOPLIST_KEY_CFBundleName: OpenPocketCine
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

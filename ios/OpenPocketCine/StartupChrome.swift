@@ -124,7 +124,9 @@ extension AppModel {
             bodies: [
                 "Turn the camera on and keep the phone nearby. Pocket and Nano both appear. Choose the one you want.",
                 "If the camera shows Approve, tap it on that camera's screen. First-time pairing can wait up to 90 seconds.",
-                "We read the camera's network over Bluetooth, then join its Wi-Fi for you.",
+                SelfUseBuild.manualWiFi
+                    ? "Join the camera network in iPhone Settings, then confirm in the manual Wi-Fi sheet."
+                    : "We read the camera's network over Bluetooth, then join its Wi-Fi for you.",
                 "Exposure, LUTs and scopes go live as soon as the video link is up.",
             ],
             approveLines: ["Look for an Approve / pairing prompt", "Tap it on the camera screen"],

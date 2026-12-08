@@ -18,10 +18,11 @@ enum AppDiagnostics {
         sourceRevision: Bundle.main.object(forInfoDictionaryKey: "OPCSourceRevision") as? String
             ?? "unknown",
         supportEmail: "support@openpocketcine.app",
-        redact: { DJICameraNetwork.redact($0) })
+        redact: { PocketDiagnosticPrivacy.redact($0) })
     static let consent = ReliabilityReportingConsent()
     static let dsn = ReliabilityReportingDSN {
-        [
+        if SelfUseBuild.manualWiFi { return [] }
+        return [
             Bundle.main.object(forInfoDictionaryKey: "SentryDSN") as? String,
             Bundle.main.object(forInfoDictionaryKey: "SENTRY_DSN") as? String,
             ProcessInfo.processInfo.environment["SENTRY_DSN"],
@@ -83,14 +84,16 @@ enum DiagnosticsSendCopy {
 
     /// The control note after the compact summary is copied (Share Diagnostics or a screenshot).
     static func copiedNote(environment: String = AppDiagnostics.host.environment) -> String {
-        isTestFlight(environment)
+        if SelfUseBuild.manualWiFi { return "Diagnostics saved locally. Share only with someone you trust." }
+        return isTestFlight(environment)
             ? "Diagnostics copied. Paste into TestFlight feedback"
             : "Diagnostics copied. Send them to \(supportEmail) or a GitHub issue"
     }
 
     /// The Share Diagnostics help on the Settings Support card.
     static func shareHelp(environment: String = AppDiagnostics.host.environment) -> String {
-        isTestFlight(environment)
+        if SelfUseBuild.manualWiFi { return "Saves a local report. No automatic upload or email submission." }
+        return isTestFlight(environment)
             ? MonitorSettingsCopy.shareDiagnostics
             : "Saves a report with connection events, warnings, and crashes. No name, location, or "
                 + "Wi-Fi password. Email it to \(supportEmail) or attach it to a GitHub issue."

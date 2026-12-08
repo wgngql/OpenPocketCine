@@ -145,7 +145,11 @@ struct SettingsRootView: View {
     }
     private var cache: MonitorSettingsCacheSource { model.settingsCacheSource }
     private var support: MonitorSettingsSupportSource {
-        .init(consent: Binding(get: { AppDiagnostics.reporting.isOptedIn }, set: AppDiagnostics.reporting.setConsent),
+        if SelfUseBuild.manualWiFi {
+            return .init(report: { model.isProblemReportPresented = true },
+                reportTitle: "Local diagnostics", reportActionTitle: "Save", legal: .settings, supportEmail: "")
+        }
+        return .init(consent: Binding(get: { AppDiagnostics.reporting.isOptedIn }, set: AppDiagnostics.reporting.setConsent),
             available: AppDiagnostics.reporting.isAvailable, automaticHelp: MonitorSettingsCopy.automaticReports,
             unavailableHelp: MonitorSettingsCopy.automaticReportsUnavailable,
             sourceHelp: MonitorSettingsCopy.sourceHelp(app: "OpenPocketCine"), termsHelp: MonitorSettingsCopy.termsHelp(app: "OpenPocketCine"),
