@@ -12,6 +12,9 @@ import XCTest
 @MainActor
 final class AppLanguageIntegrationTests: XCTestCase {
     func testRealSettingsSwitchPersistsWithoutReplacingSessionOrPage() async throws {
+        #if !targetEnvironment(simulator)
+            throw XCTSkip("Hosted language verification does not change physical-device accessibility settings")
+        #endif
         let runtime = await HostedAccessibility.awaitRuntime()
         XCTAssertTrue(runtime, "The real app-host accessibility runtime must be available")
         let suite = "opc.language-integration.\(UUID().uuidString)"
