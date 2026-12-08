@@ -21,7 +21,7 @@ class BilingualResourcesTests(unittest.TestCase):
         strings = self.catalog()["strings"]
         expected = {
             "Continue": "继续", "Cancel": "取消", "Settings": "设置",
-            "Controls": "控制", "Gimbal": "云台", "System": "系统",
+            "Controls": "控制", "Gimbal": "云台", "System": "系统", "Idle": "待机",
             "Head Tracking (Experimental)": "头部跟随（实验性）",
             "Manual camera Wi-Fi": "手动连接相机 Wi-Fi", "Copy password": "复制密码",
         }

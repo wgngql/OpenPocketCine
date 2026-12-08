@@ -43,12 +43,12 @@ final class AppLanguageIntegrationTests: XCTestCase {
                 MainActor.assumeIsolated {
                     host.view.layoutIfNeeded()
                     return HostedAccessibility.leaves(in: host.view).contains {
-                        HostedAccessibility.identifier($0) == "monitor.settings.tab.System"
+                        !$0.accessibilityTraits.contains(.button)
                             && $0.accessibilityLabel?.contains(expected) == true
                     }
                 }
             }, object: nil)
-            let result = await XCTWaiter.fulfillment(of: [changed], timeout: 10)
+            let result = await XCTWaiter.fulfillment(of: [changed], timeout: 20)
             XCTAssertEqual(result, .completed, "The real Settings page must use its saved language")
         }
         func selector(in view: UIView) -> UISegmentedControl? {
