@@ -2,6 +2,7 @@ import Foundation
 import MonitorPresentation
 import MonitorUI
 import OpenCineHostedAccessibility
+import OpenCineHostedTestSupport
 import OpenPocketViewCore
 import SwiftUI
 import UIKit
@@ -39,17 +40,14 @@ final class AppLanguageIntegrationTests: XCTestCase {
         }
 
         func waitForSystem(_ expected: String) async {
-            let changed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-                MainActor.assumeIsolated {
-                    host.view.layoutIfNeeded()
-                    return HostedAccessibility.leaves(in: host.view).contains {
-                        !$0.accessibilityTraits.contains(.button)
-                            && $0.accessibilityLabel?.contains(expected) == true
-                    }
+            let changed = await HostedCondition.wait {
+                host.view.layoutIfNeeded()
+                return HostedAccessibility.leaves(in: host.view).contains {
+                    !$0.accessibilityTraits.contains(.button)
+                        && $0.accessibilityLabel?.contains(expected) == true
                 }
-            }, object: nil)
-            let result = await XCTWaiter.fulfillment(of: [changed], timeout: 20)
-            XCTAssertEqual(result, .completed, "The real Settings page must use its saved language")
+            }
+            XCTAssertTrue(changed, "The real Settings page must use its saved language")
         }
         func selector(in view: UIView) -> UISegmentedControl? {
             if let control = view as? UISegmentedControl { return control }
