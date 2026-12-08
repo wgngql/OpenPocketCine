@@ -36,7 +36,7 @@ research only, not replacements, compatibility claims or permission to copy thei
   Exercise language selection and screenshots in simulator portrait and landscape when available.
 - [x] Get separate-context code/resource review. Run portable tests, native tests, metadata and
   resource checks. Report platform-infrastructure failures rather than calling all CI green.
-- [ ] Build app / Watch build 3. Verify the actual IPA includes the self-use flag, correct source,
+- [x] Build app / Watch build 3. Verify the actual IPA includes the self-use flag, correct source,
   matching Watch build, English and Chinese resources, no provisioning profile and valid ZIP CRC.
   Download, reverify locally, retain build 2 and write concise Chinese update instructions.
 - [x] Update parity and handbook setup notes. Keep changes on branches and PRs in user-owned forks;
@@ -92,3 +92,15 @@ part of this package. Actual camera continuity and readability require the opera
   no downloadable artifact. This is not a delivered package. The workflow now
   retries artifact retention up to three times and still fails if all attempts
   fail. No product code changes accompany this delivery retry.
+- Final run `48112838817`, app `527fc61` and shared pin `a707fbe`, succeeded:
+  87 portable tests, 23 native tests with zero failures, compiled API export,
+  app/Watch build-3 archive, IPA gate and artifact upload. The optional XCUI suite
+  was not run. Local revalidation passed; both compiled language dictionaries
+  exactly match all 842 source entries. Chinese portrait/landscape screenshots
+  were inspected with the correct selected language and readable controls.
+- Delivered `.local/install-build-3/OpenPocketCine-build-3-unsigned.ipa`,
+  19,237,168 bytes, SHA256
+  `d6feb54e0dc901b18fc7be65ca1d3041f147b778ba3c62e7f352c9baa757c0db`.
+  The folder includes Chinese installation instructions and verification metadata;
+  build 2 remains untouched. Physical installation, AirPods operation, real camera
+  continuity and independent AP activation remain operator qualification.
